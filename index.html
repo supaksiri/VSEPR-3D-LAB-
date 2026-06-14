@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VSEPR 3D LAB – ภารกิจพิชิตรูปร่างโมเลกุล</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<nav class="navbar" id="navbar">
+  <div class="nav-brand">
+    <span class="nav-logo">⚗️</span>
+    <span class="nav-title">VSEPR 3D LAB</span>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Menu">&#9776;</button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#" class="nav-link active" data-page="home">🏠 Home</a></li>
+    <li><a href="#" class="nav-link" data-page="learn">🔬 Learn 3D</a></li>
+    <li><a href="#" class="nav-link" data-page="build">🧪 Build</a></li>
+    <li><a href="#" class="nav-link" data-page="compare">⚖️ Compare</a></li>
+    <li><a href="#" class="nav-link" data-page="quiz">🎮 Quiz</a></li>
+    <li><a href="#" class="nav-link" data-page="certificate">🏆 Certificate</a></li>
+  </ul>
+</nav>
+
+<!-- ===== PAGE: HOME ===== -->
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">Chemistry Interactive Learning</div>
+      <h1 class="hero-title">VSEPR 3D LAB</h1>
+      <p class="hero-subtitle">เรียนรู้รูปร่างโมเลกุลแบบ 3D หมุนได้จริง เข้าใจ VSEPR อย่างแม่นยำ</p>
+      <p class="hero-desc">
+        <strong>VSEPR</strong> หรือ Valence Shell Electron Pair Repulsion คือทฤษฎีที่ใช้อธิบายรูปร่างโมเลกุล
+        จากแรงผลักระหว่างคู่อิเล็กตรอนรอบอะตอมกลาง ทดลองหมุนโมเดล 3D และเข้าใจโครงสร้างโมเลกุลได้ด้วยตัวเอง!
+      </p>
+      <div class="hero-buttons">
+        <button class="btn btn-primary" onclick="showPage('learn')">🔬 เริ่มเรียน 3D</button>
+        <button class="btn btn-secondary" onclick="showPage('build')">🧪 ทดลองสร้างโมเลกุล</button>
+        <button class="btn btn-accent" onclick="showPage('quiz')">🎮 เริ่มภารกิจทดสอบ</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <canvas id="heroCanvas"></canvas>
+    </div>
+  </div>
+
+  <!-- Concept Cards -->
+  <div class="section-title-wrap">
+    <h2 class="section-title">แนวคิดหลักของ VSEPR</h2>
+    <p class="section-subtitle">6 แนวคิดสำคัญที่ต้องเข้าใจ</p>
+  </div>
+  <div class="concept-grid">
+    <div class="concept-card" style="--accent:#4f8ef7">
+      <div class="concept-icon">🔗</div>
+      <h3>Bond Pair</h3>
+      <p>คู่อิเล็กตรอนที่ใช้สร้างพันธะระหว่างอะตอม แทนด้วย X ใน AXE Formula</p>
+    </div>
+    <div class="concept-card" style="--accent:#a78bfa">
+      <div class="concept-icon">☁️</div>
+      <h3>Lone Pair</h3>
+      <p>คู่อิเล็กตรอนโดดเดี่ยวที่ไม่ได้สร้างพันธะ แทนด้วย E มีแรงผลักมากกว่า Bond Pair</p>
+    </div>
+    <div class="concept-card" style="--accent:#34d399">
+      <div class="concept-icon">⚡</div>
+      <h3>Electron Geometry</h3>
+      <p>รูปร่างของกลุ่มอิเล็กตรอนทั้งหมด รวมทั้ง Bond Pair และ Lone Pair รอบอะตอมกลาง</p>
+    </div>
+    <div class="concept-card" style="--accent:#f59e0b">
+      <div class="concept-icon">🔷</div>
+      <h3>Molecular Geometry</h3>
+      <p>รูปร่างโมเลกุลจริงที่เห็น พิจารณาเฉพาะตำแหน่งอะตอม ไม่นับ Lone Pair</p>
+    </div>
+    <div class="concept-card" style="--accent:#ec4899">
+      <div class="concept-icon">📐</div>
+      <h3>Bond Angle</h3>
+      <p>มุมที่เกิดจากพันธะระหว่างอะตอม Lone Pair ทำให้มุมพันธะเล็กลงจากค่าอุดมคติ</p>
+    </div>
+    <div class="concept-card" style="--accent:#06b6d4">
+      <div class="concept-icon">🧬</div>
+      <h3>Hybridization</h3>
+      <p>การผสมออร์บิทัลของอะตอมกลาง สัมพันธ์กับ Steric Number: sp, sp², sp³, sp³d, sp³d²</p>
+    </div>
+  </div>
+
+  <!-- Mini Learning Box -->
+  <div class="learn-box-grid">
+    <div class="learn-box">
+      <h4>💡 VSEPR Key Idea</h4>
+      <p>คู่อิเล็กตรอนรอบอะตอมกลางผลักซึ่งกันและกัน จัดตัวให้ห่างกันมากที่สุดเพื่อลดแรงผลัก</p>
+    </div>
+    <div class="learn-box">
+      <h4>📐 ทำไมมุมพันธะจึงเปลี่ยน</h4>
+      <p>ลำดับแรงผลัก: LP–LP > LP–BP > BP–BP คู่โดดเดี่ยวจึงบีบมุมพันธะให้เล็กลง</p>
+    </div>
+    <div class="learn-box">
+      <h4>🔍 Electron vs Molecular Geometry</h4>
+      <p>Electron Geometry นับทุกคู่อิเล็กตรอน Molecular Geometry นับเฉพาะอะตอมจริง</p>
+    </div>
+    <div class="learn-box">
+      <h4>✍️ วิธีเขียน AXE Formula</h4>
+      <p>A = อะตอมกลาง, X = Bond Pair, E = Lone Pair เช่น NH₃ → AX₃E (BP=3, LP=1)</p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p>
+    <p>VSEPR 3D LAB – สื่อการเรียนรู้เคมี ม.4 | Interactive 3D Molecular Geometry</p>
+  </footer>
+</section>
+
+<!-- ===== PAGE: LEARN 3D ===== -->
+<section class="page" id="page-learn">
+  <div class="page-header">
+    <h2>🔬 Learn 3D – เรียนรู้รูปร่างโมเลกุล</h2>
+    <p>เลือกรูปแบบ VSEPR แล้วหมุนโมเดล 3D ได้เลย!</p>
+  </div>
+
+  <!-- Shape Selector Buttons -->
+  <div class="shape-selector" id="shapeSelector">
+    <!-- generated by JS -->
+  </div>
+
+  <div class="learn-layout">
+    <!-- 3D Viewer -->
+    <div class="viewer-panel">
+      <div class="viewer-header">
+        <span id="viewerTitle">AX₂ – Linear</span>
+        <div class="viewer-controls">
+          <button class="ctrl-btn" onclick="resetView()" title="Reset View">🔄</button>
+          <button class="ctrl-btn" id="btnLP" onclick="toggleLonePair()" title="Lone Pairs">☁️ LP</button>
+          <button class="ctrl-btn" id="btnAngle" onclick="toggleAngle()" title="Bond Angles">📐 Angle</button>
+          <button class="ctrl-btn" id="btnRotate" onclick="toggleAutoRotate()" title="Auto Rotate">🔁 Auto</button>
+          <button class="ctrl-btn" onclick="screenshotModel()" title="Screenshot">📷</button>
+        </div>
+      </div>
+      <canvas id="mainCanvas"></canvas>
+      <div class="viewer-hint">🖱️ ลาก = หมุน | 🖱️ Scroll = ซูม | 🖱️ คลิกขวา = เลื่อน</div>
+    </div>
+
+    <!-- Info Panel -->
+    <div class="info-panel">
+      <div class="info-card" id="infoCard">
+        <!-- filled by JS -->
+      </div>
+      <div class="explain-box" id="explainBox">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p>
+  </footer>
+</section>
+
+<!-- ===== PAGE: BUILD MOLECULE ===== -->
+<section class="page" id="page-build">
+  <div class="page-header">
+    <h2>🧪 Build Molecule – สร้างโมเลกุลด้วยตัวเอง</h2>
+    <p>เลือก Bond Pair และ Lone Pair แล้วดูโมเลกุลที่เกิดขึ้น</p>
+  </div>
+
+  <div class="build-layout">
+    <div class="build-controls">
+      <div class="slider-group">
+        <label>Bond Pair (X): <span id="bpVal">2</span></label>
+        <input type="range" min="2" max="6" value="2" id="bpSlider" oninput="updateBuild()">
+      </div>
+      <div class="slider-group">
+        <label>Lone Pair (E): <span id="lpVal">0</span></label>
+        <input type="range" min="0" max="3" value="0" id="lpSlider" oninput="updateBuild()">
+      </div>
+      <div class="build-result" id="buildResult">
+        <!-- filled by JS -->
+      </div>
+    </div>
+    <div class="build-viewer">
+      <canvas id="buildCanvas"></canvas>
+      <div class="viewer-hint">🖱️ ลาก = หมุน | Scroll = ซูม</div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p>
+  </footer>
+</section>
+
+<!-- ===== PAGE: COMPARE ===== -->
+<section class="page" id="page-compare">
+  <div class="page-header">
+    <h2>⚖️ Compare – เปรียบเทียบโมเลกุล</h2>
+    <p>เลือกโมเลกุล 2 แบบเพื่อเปรียบเทียบรูปร่างและคุณสมบัติ</p>
+  </div>
+
+  <!-- Preset Buttons -->
+  <div class="preset-bar">
+    <span>Preset:</span>
+    <button class="preset-btn" onclick="setPreset('AX4','AX3E')">CH₄ vs NH₃</button>
+    <button class="preset-btn" onclick="setPreset('AX3E','AX2E2')">NH₃ vs H₂O</button>
+    <button class="preset-btn" onclick="setPreset('AX3','AX2E')">BF₃ vs SO₂</button>
+    <button class="preset-btn" onclick="setPreset('AX5','AX4E')">PCl₅ vs SF₄</button>
+    <button class="preset-btn" onclick="setPreset('AX6','AX4E2')">SF₆ vs XeF₄</button>
+  </div>
+
+  <div class="compare-selects">
+    <div class="compare-sel-group">
+      <label>โมเลกุลที่ 1</label>
+      <select id="cmp1" onchange="updateCompare()"></select>
+    </div>
+    <div class="compare-vs">VS</div>
+    <div class="compare-sel-group">
+      <label>โมเลกุลที่ 2</label>
+      <select id="cmp2" onchange="updateCompare()"></select>
+    </div>
+  </div>
+
+  <div class="compare-layout">
+    <div class="compare-3d-pair">
+      <div class="compare-viewer-wrap">
+        <div class="compare-label" id="cmpLabel1">–</div>
+        <canvas id="compareCanvas1"></canvas>
+      </div>
+      <div class="compare-viewer-wrap">
+        <div class="compare-label" id="cmpLabel2">–</div>
+        <canvas id="compareCanvas2"></canvas>
+      </div>
+    </div>
+    <div class="compare-table-wrap">
+      <table class="compare-table" id="compareTable">
+        <thead>
+          <tr><th>คุณสมบัติ</th><th id="cmpTh1">–</th><th id="cmpTh2">–</th></tr>
+        </thead>
+        <tbody id="compareTbody"></tbody>
+      </table>
+      <div class="compare-insight" id="compareInsight"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p>
+  </footer>
+</section>
+
+<!-- ===== PAGE: QUIZ ===== -->
+<section class="page" id="page-quiz">
+  <div class="page-header">
+    <h2>🎮 Challenge Quiz – ภารกิจพิชิต VSEPR</h2>
+  </div>
+
+  <!-- Quiz Start Screen -->
+  <div id="quizStart" class="quiz-start">
+    <div class="quiz-start-card">
+      <div class="quiz-icon">🎯</div>
+      <h3>พร้อมรับภารกิจหรือยัง?</h3>
+      <p>แบบทดสอบ 30 ข้อ | 3 หัวใจ | สุ่มข้อสอบ</p>
+      <div class="name-input-wrap">
+        <label>ชื่อผู้เรียน</label>
+        <input type="text" id="studentName" placeholder="กรอกชื่อ-สกุล" maxlength="50" />
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="startQuiz()">🚀 เริ่มภารกิจ!</button>
+    </div>
+  </div>
+
+  <!-- Quiz Game -->
+  <div id="quizGame" class="quiz-game hidden">
+    <div class="quiz-hud">
+      <div class="hud-lives" id="hudLives">❤️❤️❤️</div>
+      <div class="hud-progress">
+        <span id="hudQ">ข้อ 1/30</span>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      </div>
+      <div class="hud-score">คะแนน: <span id="hudScore">0</span></div>
+    </div>
+
+    <div class="quiz-card" id="quizCard">
+      <div class="quiz-level-badge" id="levelBadge">⭐ Beginner</div>
+      <div class="question-num" id="qNum">ข้อที่ 1</div>
+      <p class="question-text" id="questionText"></p>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="quiz-feedback hidden" id="quizFeedback"></div>
+      <div class="quiz-buttons">
+        <button class="btn btn-hint" id="btnHint" onclick="useHint()">💡 ใบ้ (ใช้ได้ 3 ครั้ง)</button>
+        <button class="btn btn-next hidden" id="btnNext" onclick="nextQuestion()">ข้อถัดไป →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Over -->
+  <div id="quizOver" class="quiz-over hidden">
+    <div class="quiz-over-card">
+      <div class="quiz-over-icon">💔</div>
+      <h3>หัวใจหมดแล้ว!</h3>
+      <p id="quizOverMsg"></p>
+      <button class="btn btn-primary" onclick="resetQuiz()">🔄 เริ่มใหม่</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p>
+  </footer>
+</section>
+
+<!-- ===== PAGE: CERTIFICATE ===== -->
+<section class="page" id="page-certificate">
+  <div class="page-header">
+    <h2>🏆 Certificate – ใบประกาศนียบัตร</h2>
+  </div>
+  <div id="certNoData" class="cert-notice">
+    <p>⚠️ กรุณาทำแบบทดสอบใน <strong>Challenge Quiz</strong> ให้ครบก่อน</p>
+    <button class="btn btn-primary" onclick="showPage('quiz')">ไปหน้า Quiz →</button>
+  </div>
+  <div id="certWrap" class="hidden">
+    <div class="cert-paper" id="certPaper">
+      <div class="cert-border">
+        <div class="cert-top">
+          <div class="cert-stars">⭐⭐⭐</div>
+          <div class="cert-logo">⚗️ VSEPR 3D LAB</div>
+          <h2 class="cert-main-title">ใบประกาศนียบัตร</h2>
+          <p class="cert-sub">Certificate of Achievement</p>
+        </div>
+        <div class="cert-body">
+          <p class="cert-present">ขอมอบให้แก่</p>
+          <h3 class="cert-name" id="certName">–</h3>
+          <p class="cert-text">ผ่านภารกิจการเรียนรู้รูปร่างโมเลกุลตามทฤษฎี VSEPR</p>
+          <div class="cert-score-row">
+            <div class="cert-score-box">
+              <div class="cert-score-num" id="certScore">–</div>
+              <div class="cert-score-lbl">คะแนนที่ได้</div>
+            </div>
+            <div class="cert-badge-box">
+              <div class="cert-badge-icon" id="certBadgeIcon">🏅</div>
+              <div class="cert-badge-lbl" id="certBadgeLbl">–</div>
+            </div>
+            <div class="cert-score-box">
+              <div class="cert-score-num" id="certCorrect">–</div>
+              <div class="cert-score-lbl">ข้อที่ตอบถูก</div>
+            </div>
+          </div>
+        </div>
+        <div class="cert-footer">
+          <div class="cert-date" id="certDate">–</div>
+          <div class="cert-school">
+            <p><strong>ครูสุพักตร์ศิริ พืชสิงห์</strong></p>
+            <p>โรงเรียนโพธิ์ศรีสว่างวิทยา</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cert-actions">
+      <button class="btn btn-primary" onclick="printCert()">🖨️ Print Certificate</button>
+      <button class="btn btn-secondary" onclick="retakeQuiz()">🔄 ทำแบบทดสอบอีกครั้ง</button>
+    </div>
+  </div>
+  <footer class="footer">
+    <p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p>
+  </footer>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
