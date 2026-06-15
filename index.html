@@ -20,6 +20,7 @@
   <ul class="nav-links" id="navLinks">
     <li><a href="#" class="nav-link active" data-page="home">🏠 Home</a></li>
     <li><a href="#" class="nav-link" data-page="learn">🔬 Learn 3D</a></li>
+    <li><a href="#" class="nav-link" data-page="molecules">🧬 Molecules</a></li>
     <li><a href="#" class="nav-link" data-page="build">🧪 Build</a></li>
     <li><a href="#" class="nav-link" data-page="compare">⚖️ Compare</a></li>
     <li><a href="#" class="nav-link" data-page="flashcard">🃏 Flashcard</a></li>
@@ -33,7 +34,7 @@
 <section class="page active" id="page-home">
   <div class="hero">
     <div class="hero-content">
-      <div class="hero-badge">Chemistry Interactive Learning v2.0</div>
+      <div class="hero-badge">Chemistry Interactive Learning v3.0</div>
       <h1 class="hero-title">VSEPR 3D LAB</h1>
       <p class="hero-subtitle">เรียนรู้รูปร่างโมเลกุลแบบ 3D หมุนได้จริง เข้าใจ VSEPR อย่างแม่นยำ</p>
       <p class="hero-desc">
@@ -49,6 +50,7 @@
       <div class="hero-buttons">
         <button class="btn btn-primary" onclick="showPage('learn')">🔬 เริ่มเรียน 3D</button>
         <button class="btn btn-secondary" onclick="showPage('build')">🧪 สร้างโมเลกุล</button>
+        <button class="btn btn-molecules" onclick="showPage('molecules')">🧬 Molecules</button>
         <button class="btn btn-card" onclick="showPage('flashcard')">🃏 Flashcard</button>
         <button class="btn btn-puzzle" onclick="showPage('puzzle')">🧩 Puzzle</button>
         <button class="btn btn-accent" onclick="showPage('quiz')">🎮 Quiz</button>
@@ -367,6 +369,87 @@
     </div>
   </div>
 
+  <footer class="footer"><p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p></footer>
+</section>
+
+<!-- ===== PAGE: MOLECULES EXPLORER ===== -->
+<section class="page" id="page-molecules">
+  <div class="page-header">
+    <h2>🧬 Molecule Explorer – สำรวจโมเลกุลจริง</h2>
+    <p>เลือกโมเลกุลจริงเพื่อดูโครงสร้าง 3D ค่า EN พันธะ และลูกศรแสดงขั้วพันธะ</p>
+  </div>
+
+  <div class="mol-cat-bar" id="molCatBar">
+    <button class="mol-cat-btn active" data-cat="all">🔬 ทั้งหมด</button>
+    <button class="mol-cat-btn" data-cat="diatomic">💨 ก๊าซอะตอมคู่</button>
+    <button class="mol-cat-btn" data-cat="triatomic">🌊 3 อะตอม</button>
+    <button class="mol-cat-btn" data-cat="organic">🌿 อินทรีย์</button>
+    <button class="mol-cat-btn" data-cat="inorganic">⚗️ อนินทรีย์</button>
+    <button class="mol-cat-btn" data-cat="noble">✨ แก๊สมีตระกูล</button>
+  </div>
+
+  <div class="mol-grid" id="molGrid"></div>
+
+  <div class="mol-detail" id="molDetail" style="display:none">
+    <div class="mol-detail-header">
+      <div class="mol-detail-title">
+        <span class="mol-formula-big" id="mdFormula">H₂O</span>
+        <span class="mol-name-big" id="mdName">Water</span>
+        <span class="mol-name-thai" id="mdNameThai">น้ำ</span>
+      </div>
+      <button class="btn btn-secondary mol-back-btn" onclick="closeMolDetail()">← กลับ</button>
+    </div>
+
+    <div class="mol-detail-body">
+      <div class="mol-viewer-col">
+        <div class="mol-3d-wrap">
+          <div class="mol-viewer-ctrl">
+            <button class="ctrl-btn active" id="mdBtnBond" onclick="mdToggle('bond')">🔗 พันธะ</button>
+            <button class="ctrl-btn active" id="mdBtnEN" onclick="mdToggle('en')">⚡ EN δ</button>
+            <button class="ctrl-btn active" id="mdBtnDipole" onclick="mdToggle('dipole')">➡️ Bond Dipole</button>
+            <button class="ctrl-btn" id="mdBtnNet" onclick="mdToggle('net')">🧭 Net Dipole</button>
+            <button class="ctrl-btn" id="mdBtnLP" onclick="mdToggle('lp')">☁️ Lone Pair</button>
+            <button class="ctrl-btn" id="mdBtnSpin" onclick="mdToggleSpin()">🔁 หมุน</button>
+          </div>
+          <canvas id="molCanvas"></canvas>
+          <div class="mol-polarity-strip" id="mdPolarityStrip"></div>
+        </div>
+        <div class="en-scale-card">
+          <div class="en-scale-title">⚡ ค่า Electronegativity (Pauling Scale)</div>
+          <div class="en-scale-bar-wrap">
+            <div class="en-scale-bar">
+              <div class="en-scale-gradient"></div>
+              <div class="en-scale-labels">
+                <span>0.7<br>(Fr)</span><span>1.5</span><span>2.0</span><span>2.5</span><span>3.0</span><span>3.5</span><span>4.0<br>(F)</span>
+              </div>
+              <div class="en-atom-markers" id="enAtomMarkers"></div>
+            </div>
+          </div>
+          <div class="en-bond-list" id="enBondList"></div>
+        </div>
+      </div>
+
+      <div class="mol-info-col">
+        <div class="mol-atoms-section">
+          <h4 class="mol-section-title">⚛️ อะตอมในโมเลกุล</h4>
+          <div class="mol-atoms-grid" id="mdAtomsGrid"></div>
+        </div>
+        <div class="mol-bonds-section">
+          <h4 class="mol-section-title">🔗 ข้อมูลพันธะ</h4>
+          <div class="mol-bonds-list" id="mdBondsList"></div>
+        </div>
+        <div class="mol-polarity-section">
+          <h4 class="mol-section-title">🧭 ขั้วโมเลกุล</h4>
+          <div class="mol-polarity-box" id="mdPolarityBox"></div>
+        </div>
+        <div class="mol-props-section">
+          <h4 class="mol-section-title">📋 สมบัติโมเลกุล</h4>
+          <div class="mol-props-grid" id="mdPropsGrid"></div>
+        </div>
+        <div class="mol-teaching-box" id="mdTeachingBox"></div>
+      </div>
+    </div>
+  </div>
   <footer class="footer"><p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p></footer>
 </section>
 

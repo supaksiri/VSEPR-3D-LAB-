@@ -1164,3 +1164,741 @@ window.addEventListener('resize', () => {
     heroCam.updateProjectionMatrix();
   }
 });
+
+/* ====================================================================
+   MOLECULE EXPLORER – DATABASE & ENGINE
+   ==================================================================== */
+
+/* ---- Electronegativity Table (Pauling) ---- */
+const EN = {
+  H:2.20, Li:0.98, Be:1.57, B:2.04, C:2.55, N:3.04, O:3.44, F:3.98,
+  Na:0.93, Mg:1.31, Al:1.61, Si:1.90, P:2.19, S:2.58, Cl:3.16,
+  Br:2.96, I:2.66, Xe:2.60, Kr:3.00, As:2.18, Se:2.55, Te:2.10,
+  Ge:2.01, Sn:1.96, Sb:2.05
+};
+
+/* Atom colour palette (CPK-inspired, readable on dark) */
+const ATOM_COLOR_HEX = {
+  H:0xffffff, C:0x606060, N:0x3050f8, O:0xff2010, F:0x90e050,
+  Cl:0x1ff01f, Br:0xa62929, I:0x940094, S:0xffff30, P:0xff8000,
+  Si:0xf0c8a0, B:0xffb5b5, Li:0xcc80ff, Na:0xab5cf2, Mg:0x8aff00,
+  Al:0xbfa6a6, Xe:0x429eb0, Kr:0x5cb8d1, As:0xbd80e3, Se:0xffa100,
+  default:0x22d3ee
+};
+const ATOM_COLOR_CSS = {
+  H:'#e2e8f0', C:'#94a3b8', N:'#818cf8', O:'#f87171', F:'#86efac',
+  Cl:'#4ade80', Br:'#a3643c', I:'#c084fc', S:'#facc15', P:'#fb923c',
+  Si:'#cbd5e1', B:'#fda4af', Xe:'#67e8f9', Kr:'#7dd3fc', As:'#d8b4fe',
+  Se:'#fb923c', default:'#67e8f9'
+};
+function getAtomColor(sym) { return ATOM_COLOR_HEX[sym] || ATOM_COLOR_HEX.default; }
+function getAtomCSS(sym)   { return ATOM_COLOR_CSS[sym]  || ATOM_COLOR_CSS.default; }
+function getDelta(s1,s2)   { return Math.abs((EN[s1]||2.5)-(EN[s2]||2.5)); }
+function bondType(delta) {
+  if (delta < 0.4) return {label:'Nonpolar Cov.',cls:'np',barColor:'#10b981'};
+  if (delta < 1.7) return {label:'Polar Cov.',   cls:'pc',barColor:'#f59e0b'};
+  return               {label:'Ionic-like',    cls:'il',barColor:'#ef4444'};
+}
+/* EN scale % position (0.7–4.0 range → 0%–100%) */
+function enPct(val) { return Math.min(100, Math.max(0, ((val-0.7)/3.3)*100)); }
+
+/* ---- Molecule Database ---- */
+const MOLECULE_DB = [
+  /* ========= DIATOMIC ========= */
+  {
+    id:'HF', formula:'HF', name:'Hydrogen Fluoride', nameThai:'ไฮโดรเจนฟลูออไรด์',
+    category:'diatomic', icon:'💧', vseprKey:'AX2',
+    shape:'Linear', polar:true,
+    netDipoleDir:[0,0,-1],
+    atoms:[
+      {sym:'H', pos:[0,0, 1.2], r:0.28},
+      {sym:'F', pos:[0,0,-1.2], r:0.42}
+    ],
+    bonds:[{a:0,b:1,order:1}],
+    props:{mw:'20.01 g/mol', bp:'-19.5 °C', mp:'-83.6 °C', state:'ก๊าซ', dipole:'1.91 D'},
+    teaching:'HF มีขั้วสูงมากเพราะ F มีค่า EN = 3.98 สูงสุดในตารางธาตุ อิเล็กตรอนถูกดึงไปหา F อย่างแรง'
+  },
+  {
+    id:'HCl', formula:'HCl', name:'Hydrogen Chloride', nameThai:'ไฮโดรเจนคลอไรด์',
+    category:'diatomic', icon:'💨', vseprKey:'AX2',
+    shape:'Linear', polar:true,
+    netDipoleDir:[0,0,-1],
+    atoms:[
+      {sym:'H',  pos:[0,0, 1.2], r:0.28},
+      {sym:'Cl', pos:[0,0,-1.2], r:0.42}
+    ],
+    bonds:[{a:0,b:1,order:1}],
+    props:{mw:'36.46 g/mol', bp:'-85.0 °C', mp:'-114.2 °C', state:'ก๊าซ', dipole:'1.11 D'},
+    teaching:'HCl มีขั้วน้อยกว่า HF เพราะ Cl มีค่า EN = 3.16 น้อยกว่า F อิเล็กตรอนถูกดึงน้อยกว่า'
+  },
+  {
+    id:'HBr', formula:'HBr', name:'Hydrogen Bromide', nameThai:'ไฮโดรเจนโบรไมด์',
+    category:'diatomic', icon:'💨', vseprKey:'AX2',
+    shape:'Linear', polar:true,
+    netDipoleDir:[0,0,-1],
+    atoms:[
+      {sym:'H',  pos:[0,0, 1.2], r:0.28},
+      {sym:'Br', pos:[0,0,-1.2], r:0.46}
+    ],
+    bonds:[{a:0,b:1,order:1}],
+    props:{mw:'80.91 g/mol', bp:'-66.8 °C', mp:'-86.9 °C', state:'ก๊าซ', dipole:'0.83 D'},
+    teaching:'ในอนุกรม HF > HCl > HBr > HI ค่า dipole ลดลง เพราะ EN ของอะตอมฮาโลเจนลดลง'
+  },
+  {
+    id:'N2', formula:'N₂', name:'Nitrogen', nameThai:'ไนโตรเจน',
+    category:'diatomic', icon:'💨', vseprKey:'AX2',
+    shape:'Linear', polar:false,
+    netDipoleDir:null,
+    atoms:[
+      {sym:'N', pos:[0,0, 1.1], r:0.38},
+      {sym:'N', pos:[0,0,-1.1], r:0.38}
+    ],
+    bonds:[{a:0,b:1,order:3}],
+    props:{mw:'28.01 g/mol', bp:'-196.0 °C', mp:'-210.0 °C', state:'ก๊าซ', dipole:'0 D'},
+    teaching:'N₂ ไม่มีขั้วเพราะอะตอมเหมือนกัน EN เท่ากัน ΔEN = 0 พันธะสามทำให้โมเลกุลแข็งแรงมาก'
+  },
+  {
+    id:'O2', formula:'O₂', name:'Oxygen', nameThai:'ออกซิเจน',
+    category:'diatomic', icon:'💨', vseprKey:'AX2',
+    shape:'Linear', polar:false,
+    netDipoleDir:null,
+    atoms:[
+      {sym:'O', pos:[0,0, 1.1], r:0.38},
+      {sym:'O', pos:[0,0,-1.1], r:0.38}
+    ],
+    bonds:[{a:0,b:1,order:2}],
+    props:{mw:'32.00 g/mol', bp:'-183.0 °C', mp:'-218.8 °C', state:'ก๊าซ', dipole:'0 D'},
+    teaching:'O₂ ไม่มีขั้วเพราะอะตอมเหมือนกัน แม้ O จะมี EN สูง แต่ทั้งสองข้างดึงเท่ากัน'
+  },
+
+  /* ========= TRIATOMIC ========= */
+  {
+    id:'H2O', formula:'H₂O', name:'Water', nameThai:'น้ำ',
+    category:'triatomic', icon:'🌊', vseprKey:'AX2E2',
+    shape:'Bent (~104.5°)', polar:true,
+    netDipoleDir:[0,-1,0],
+    atoms:[
+      {sym:'O', pos:[ 0,   0, 0],   r:0.42},
+      {sym:'H', pos:[ 0.96, -0.93, 0], r:0.28},
+      {sym:'H', pos:[-0.96, -0.93, 0], r:0.28}
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1}],
+    lpPositions:[[0,1.2,0],[-0.5,0.9,0.7]],
+    props:{mw:'18.02 g/mol', bp:'100.0 °C', mp:'0.0 °C', state:'ของเหลว', dipole:'1.85 D'},
+    teaching:'H₂O มีขั้วสูงมาก (1.85 D) เพราะ O มี EN = 3.44 และรูปร่างงอ Lone Pair 2 คู่ดันพันธะลง Net dipole ชี้ขึ้นหา O'
+  },
+  {
+    id:'CO2', formula:'CO₂', name:'Carbon Dioxide', nameThai:'คาร์บอนไดออกไซด์',
+    category:'triatomic', icon:'💨', vseprKey:'AX2',
+    shape:'Linear (180°)', polar:false,
+    netDipoleDir:null,
+    atoms:[
+      {sym:'O', pos:[-1.6, 0, 0], r:0.40},
+      {sym:'C', pos:[ 0,   0, 0], r:0.36},
+      {sym:'O', pos:[ 1.6, 0, 0], r:0.40}
+    ],
+    bonds:[{a:0,b:1,order:2},{a:1,b:2,order:2}],
+    props:{mw:'44.01 g/mol', bp:'-78.5 °C', mp:'-56.6 °C', state:'ก๊าซ', dipole:'0 D'},
+    teaching:'แม้ C=O แต่ละพันธะมีขั้ว (ΔEN=1.89) แต่โมเลกุลเส้นตรงสมมาตร dipole 2 ทิศหักล้างกัน → ไม่มีขั้ว'
+  },
+  {
+    id:'SO2', formula:'SO₂', name:'Sulfur Dioxide', nameThai:'ซัลเฟอร์ไดออกไซด์',
+    category:'triatomic', icon:'⚗️', vseprKey:'AX2E',
+    shape:'Bent (~118°)', polar:true,
+    netDipoleDir:[0,1,0],
+    atoms:[
+      {sym:'S', pos:[ 0,    0,    0], r:0.44},
+      {sym:'O', pos:[ 1.4,  0.6,  0], r:0.38},
+      {sym:'O', pos:[-1.4,  0.6,  0], r:0.38}
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1}],
+    lpPositions:[[0,-1.4,0]],
+    props:{mw:'64.07 g/mol', bp:'-10.0 °C', mp:'-72.7 °C', state:'ก๊าซ', dipole:'1.63 D'},
+    teaching:'SO₂ มีรูปร่างงอ (AX₂E) เพราะ S มี Lone Pair 1 คู่ Net dipole ชี้ออกจาก S ไปทาง O สองข้าง'
+  },
+  {
+    id:'H2S', formula:'H₂S', name:'Hydrogen Sulfide', nameThai:'ไฮโดรเจนซัลไฟด์',
+    category:'triatomic', icon:'💨', vseprKey:'AX2E2',
+    shape:'Bent (~92°)', polar:true,
+    netDipoleDir:[0,-1,0],
+    atoms:[
+      {sym:'S', pos:[ 0,   0,   0], r:0.46},
+      {sym:'H', pos:[ 1.1,-0.95,0], r:0.28},
+      {sym:'H', pos:[-1.1,-0.95,0], r:0.28}
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1}],
+    props:{mw:'34.08 g/mol', bp:'-60.3 °C', mp:'-85.6 °C', state:'ก๊าซ', dipole:'0.97 D'},
+    teaching:'H₂S มีรูปร่างคล้าย H₂O แต่ขั้วน้อยกว่า เพราะ S มี EN ต่ำกว่า O มุมพันธะเล็กกว่าเหลือ ~92°'
+  },
+
+  /* ========= ORGANIC ========= */
+  {
+    id:'CH4', formula:'CH₄', name:'Methane', nameThai:'มีเทน',
+    category:'organic', icon:'🔥', vseprKey:'AX4',
+    shape:'Tetrahedral (109.5°)', polar:false,
+    netDipoleDir:null,
+    atoms:[
+      {sym:'C', pos:[ 0,    0,    0],    r:0.38},
+      {sym:'H', pos:[ 1.03, 1.03, 1.03], r:0.28},
+      {sym:'H', pos:[ 1.03,-1.03,-1.03], r:0.28},
+      {sym:'H', pos:[-1.03, 1.03,-1.03], r:0.28},
+      {sym:'H', pos:[-1.03,-1.03, 1.03], r:0.28}
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1},{a:0,b:3,order:1},{a:0,b:4,order:1}],
+    props:{mw:'16.04 g/mol', bp:'-161.5 °C', mp:'-182.5 °C', state:'ก๊าซ', dipole:'0 D'},
+    teaching:'CH₄ ไม่มีขั้ว แม้ C-H แต่ละพันธะมี ΔEN=0.35 แต่ทรงสี่หน้าสมมาตร dipole ทั้ง 4 ทิศหักล้างสมบูรณ์'
+  },
+  {
+    id:'NH3', formula:'NH₃', name:'Ammonia', nameThai:'แอมโมเนีย',
+    category:'organic', icon:'🧪', vseprKey:'AX3E',
+    shape:'Trigonal Pyramidal (~107°)', polar:true,
+    netDipoleDir:[0,-1,0],
+    atoms:[
+      {sym:'N', pos:[ 0,   0.4,   0],    r:0.40},
+      {sym:'H', pos:[ 1.03,-0.4,  0.6],  r:0.28},
+      {sym:'H', pos:[-1.03,-0.4,  0.6],  r:0.28},
+      {sym:'H', pos:[ 0,  -0.4, -1.2],   r:0.28}
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1},{a:0,b:3,order:1}],
+    lpPositions:[[0,1.6,0]],
+    props:{mw:'17.03 g/mol', bp:'-33.3 °C', mp:'-77.7 °C', state:'ก๊าซ', dipole:'1.47 D'},
+    teaching:'NH₃ มีขั้ว 1.47 D เพราะ N มี EN=3.04 และมี LP 1 คู่ที่ด้านบน Net dipole ชี้จาก H ขึ้นหา N'
+  },
+  {
+    id:'CCl4', formula:'CCl₄', name:'Carbon Tetrachloride', nameThai:'คาร์บอนเตตระคลอไรด์',
+    category:'organic', icon:'⚗️', vseprKey:'AX4',
+    shape:'Tetrahedral (109.5°)', polar:false,
+    netDipoleDir:null,
+    atoms:[
+      {sym:'C',  pos:[ 0,    0,    0],    r:0.36},
+      {sym:'Cl', pos:[ 1.1,  1.1,  1.1],  r:0.46},
+      {sym:'Cl', pos:[ 1.1, -1.1, -1.1],  r:0.46},
+      {sym:'Cl', pos:[-1.1,  1.1, -1.1],  r:0.46},
+      {sym:'Cl', pos:[-1.1, -1.1,  1.1],  r:0.46}
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1},{a:0,b:3,order:1},{a:0,b:4,order:1}],
+    props:{mw:'153.82 g/mol', bp:'76.7 °C', mp:'-23.0 °C', state:'ของเหลว', dipole:'0 D'},
+    teaching:'CCl₄ ไม่มีขั้ว แม้ C-Cl แต่ละพันธะมี ΔEN=0.61 แต่ทรงสี่หน้าสมมาตร dipole 4 ทิศหักล้างกัน เหมือน CH₄'
+  },
+  {
+    id:'CHCl3', formula:'CHCl₃', name:'Chloroform', nameThai:'คลอโรฟอร์ม',
+    category:'organic', icon:'🧪', vseprKey:'AX4',
+    shape:'Tetrahedral (109.5°)', polar:true,
+    netDipoleDir:[0,1,0],
+    atoms:[
+      {sym:'C',  pos:[ 0,    0,    0],    r:0.36},
+      {sym:'H',  pos:[ 0,    1.3,  0],    r:0.28},
+      {sym:'Cl', pos:[ 1.1, -0.6,  0.9],  r:0.46},
+      {sym:'Cl', pos:[-1.1, -0.6,  0.9],  r:0.46},
+      {sym:'Cl', pos:[ 0,   -0.6, -1.2],  r:0.46}
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1},{a:0,b:3,order:1},{a:0,b:4,order:1}],
+    props:{mw:'119.38 g/mol', bp:'61.2 °C', mp:'-63.5 °C', state:'ของเหลว', dipole:'1.04 D'},
+    teaching:'CHCl₃ มีขั้วเพราะไม่สมมาตร H แทนที่ Cl 1 ตัว dipole C-H กับ C-Cl ไม่หักล้างกัน Net dipole ชี้ขึ้นหา H'
+  },
+
+  /* ========= INORGANIC ========= */
+  {
+    id:'BF3', formula:'BF₃', name:'Boron Trifluoride', nameThai:'โบรอนไตรฟลูออไรด์',
+    category:'inorganic', icon:'⚗️', vseprKey:'AX3',
+    shape:'Trigonal Planar (120°)', polar:false,
+    netDipoleDir:null,
+    atoms:[
+      {sym:'B', pos:[ 0,    0, 0], r:0.36},
+      {sym:'F', pos:[ 1.5,  0, 0], r:0.38},
+      {sym:'F', pos:[-0.75, 1.3, 0], r:0.38},
+      {sym:'F', pos:[-0.75,-1.3, 0], r:0.38}
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1},{a:0,b:3,order:1}],
+    props:{mw:'67.81 g/mol', bp:'-99.9 °C', mp:'-126.8 °C', state:'ก๊าซ', dipole:'0 D'},
+    teaching:'BF₃ สมมาตรสามเหลี่ยมในระนาบ dipole B-F ทั้ง 3 มุม 120° หักล้างกันสมบูรณ์ → ไม่มีขั้ว'
+  },
+  {
+    id:'PCl5', formula:'PCl₅', name:'Phosphorus Pentachloride', nameThai:'ฟอสฟอรัสเพนตะคลอไรด์',
+    category:'inorganic', icon:'⚗️', vseprKey:'AX5',
+    shape:'Trigonal Bipyramidal', polar:false,
+    netDipoleDir:null,
+    atoms:[
+      {sym:'P',  pos:[ 0,    0,  0],  r:0.44},
+      {sym:'Cl', pos:[ 1.6,  0,  0],  r:0.46},
+      {sym:'Cl', pos:[-0.8,  1.38,0], r:0.46},
+      {sym:'Cl', pos:[-0.8, -1.38,0], r:0.46},
+      {sym:'Cl', pos:[ 0,   0,  2.0], r:0.46},
+      {sym:'Cl', pos:[ 0,   0, -2.0], r:0.46}
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1},{a:0,b:3,order:1},{a:0,b:4,order:1},{a:0,b:5,order:1}],
+    props:{mw:'208.24 g/mol', bp:'167 °C', mp:'160 °C', state:'ของแข็ง', dipole:'0 D'},
+    teaching:'PCl₅ มี TBP สมมาตร Equatorial 3 + Axial 2 dipole หักล้างสมบูรณ์ ΔEN P-Cl = 0.97 แต่ทุกทิศหักล้าง'
+  },
+  {
+    id:'SF4', formula:'SF₄', name:'Sulfur Tetrafluoride', nameThai:'ซัลเฟอร์เตตระฟลูออไรด์',
+    category:'inorganic', icon:'⚗️', vseprKey:'AX4E',
+    shape:'Seesaw', polar:true,
+    netDipoleDir:[0,-1,0],
+    atoms:[
+      {sym:'S', pos:[ 0,   0,    0],  r:0.44},
+      {sym:'F', pos:[ 0,   0,    1.8],r:0.36},
+      {sym:'F', pos:[ 0,   0,   -1.8],r:0.36},
+      {sym:'F', pos:[ 1.65,0.35, 0],  r:0.36},
+      {sym:'F', pos:[-1.65,0.35, 0],  r:0.36}
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1},{a:0,b:3,order:1},{a:0,b:4,order:1}],
+    lpPositions:[[0,-1.9,0]],
+    props:{mw:'108.06 g/mol', bp:'-38.0 °C', mp:'-121.0 °C', state:'ก๊าซ', dipole:'0.63 D'},
+    teaching:'SF₄ มีรูปร่าง Seesaw เพราะ LP 1 คู่ที่ Equatorial ΔEN S-F = 1.40 Net dipole ชี้ลงเนื่องจาก LP ดัน'
+  },
+  {
+    id:'SF6', formula:'SF₆', name:'Sulfur Hexafluoride', nameThai:'ซัลเฟอร์เฮกซะฟลูออไรด์',
+    category:'inorganic', icon:'⚗️', vseprKey:'AX6',
+    shape:'Octahedral (90°)', polar:false,
+    netDipoleDir:null,
+    atoms:[
+      {sym:'S', pos:[ 0,  0,  0], r:0.44},
+      {sym:'F', pos:[ 1.8,0,  0], r:0.36},
+      {sym:'F', pos:[-1.8,0,  0], r:0.36},
+      {sym:'F', pos:[ 0,  1.8,0], r:0.36},
+      {sym:'F', pos:[ 0, -1.8,0], r:0.36},
+      {sym:'F', pos:[ 0,  0,  1.8],r:0.36},
+      {sym:'F', pos:[ 0,  0, -1.8],r:0.36}
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1},{a:0,b:3,order:1},{a:0,b:4,order:1},{a:0,b:5,order:1},{a:0,b:6,order:1}],
+    props:{mw:'146.06 g/mol', bp:'-63.8 °C', mp:'-64.0 °C', state:'ก๊าซ', dipole:'0 D'},
+    teaching:'SF₆ ทรงแปดหน้าสมบูรณ์ dipole S-F 6 ทิศคู่ตรงข้าม หักล้างสมบูรณ์ แม้ ΔEN=1.40 โมเลกุลไม่มีขั้ว'
+  },
+  {
+    id:'XeF2', formula:'XeF₂', name:'Xenon Difluoride', nameThai:'ซีนอนไดฟลูออไรด์',
+    category:'noble', icon:'✨', vseprKey:'AX2E3',
+    shape:'Linear (180°)', polar:false,
+    netDipoleDir:null,
+    atoms:[
+      {sym:'Xe', pos:[ 0,  0, 0],  r:0.50},
+      {sym:'F',  pos:[ 0,  0, 2.0],r:0.36},
+      {sym:'F',  pos:[ 0,  0,-2.0],r:0.36}
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1}],
+    lpPositions:[[1.5,0,0],[-0.75,1.3,0],[-0.75,-1.3,0]],
+    props:{mw:'169.29 g/mol', bp:'114.35 °C', mp:'129 °C', state:'ของแข็ง', dipole:'0 D'},
+    teaching:'XeF₂ เส้นตรง dipole 2 ทิศหักล้างกัน แม้ Xe มี LP 3 คู่ที่ Equatorial แต่โมเลกุลสมมาตรตามแนว Z'
+  },
+  {
+    id:'XeF4', formula:'XeF₄', name:'Xenon Tetrafluoride', nameThai:'ซีนอนเตตระฟลูออไรด์',
+    category:'noble', icon:'✨', vseprKey:'AX4E2',
+    shape:'Square Planar (90°)', polar:false,
+    netDipoleDir:null,
+    atoms:[
+      {sym:'Xe', pos:[ 0,  0,  0], r:0.50},
+      {sym:'F',  pos:[ 1.9,0,  0], r:0.36},
+      {sym:'F',  pos:[-1.9,0,  0], r:0.36},
+      {sym:'F',  pos:[ 0,  1.9,0], r:0.36},
+      {sym:'F',  pos:[ 0, -1.9,0], r:0.36}
+    ],
+    bonds:[{a:0,b:1,order:1},{a:0,b:2,order:1},{a:0,b:3,order:1},{a:0,b:4,order:1}],
+    lpPositions:[[0,0,1.8],[0,0,-1.8]],
+    props:{mw:'207.29 g/mol', bp:'115 °C', mp:'-41.2 °C', state:'ของแข็ง', dipole:'0 D'},
+    teaching:'XeF₄ สี่เหลี่ยมแบนราบ LP 2 คู่ตรงข้ามกันบนแกน Z หักล้างกัน พันธะ 4 ทิศในระนาบหักล้างกัน → ไม่มีขั้ว'
+  }
+];
+
+/* ============================================================
+   MOLECULE EXPLORER UI
+   ============================================================ */
+let molInited = false;
+let currentMol = null;
+let mdRenderer, mdScene, mdCam, mdControls, mdGroup;
+let mdSpin = false;
+let mdShow = { bond:true, en:true, dipole:true, net:false, lp:false };
+
+function initMolecules() {
+  if (!molInited) {
+    molInited = true;
+    // Category buttons
+    document.querySelectorAll('.mol-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mol-cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderMolGrid(btn.dataset.cat);
+      });
+    });
+    renderMolGrid('all');
+  }
+}
+
+function renderMolGrid(cat) {
+  const grid = document.getElementById('molGrid');
+  const list = cat === 'all' ? MOLECULE_DB : MOLECULE_DB.filter(m => m.category === cat);
+  grid.innerHTML = list.map(mol => {
+    const polarChip = mol.polar
+      ? '<span class="mol-card-polarity polar">⚡ Polar</span>'
+      : '<span class="mol-card-polarity nonpolar">⚪ Nonpolar</span>';
+    return `<div class="mol-card" onclick="openMolDetail('${mol.id}')">
+      <div class="mol-card-icon">${mol.icon}</div>
+      <div class="mol-card-formula">${mol.formula}</div>
+      <div class="mol-card-name">${mol.nameThai}</div>
+      <div class="mol-card-shape">${mol.shape.split(' ')[0]}</div><br>
+      ${polarChip}
+    </div>`;
+  }).join('');
+}
+
+function openMolDetail(id) {
+  currentMol = MOLECULE_DB.find(m => m.id === id);
+  if (!currentMol) return;
+  document.getElementById('molGrid').style.display = 'none';
+  document.getElementById('molCatBar').style.display = 'none';
+  const det = document.getElementById('molDetail');
+  det.style.display = 'block';
+
+  // Header
+  document.getElementById('mdFormula').textContent  = currentMol.formula;
+  document.getElementById('mdName').textContent     = currentMol.name;
+  document.getElementById('mdNameThai').textContent = currentMol.nameThai;
+
+  // Init / resize 3D
+  initMolCanvas();
+  buildMolScene();
+  renderMolInfoPanel();
+}
+
+function closeMolDetail() {
+  document.getElementById('molDetail').style.display = 'none';
+  document.getElementById('molGrid').style.display   = 'grid';
+  document.getElementById('molCatBar').style.display = 'flex';
+  if (mdGroup && mdScene) { mdScene.remove(mdGroup); mdGroup = null; }
+}
+
+function initMolCanvas() {
+  const canvas = document.getElementById('molCanvas');
+  if (!canvas) return;
+  if (!mdRenderer) {
+    mdRenderer = createRenderer(canvas, 0x060618);
+    mdScene    = createScene();
+    mdCam      = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+    mdCam.position.set(0, 0, 9);
+    mdControls = new THREE.OrbitControls(mdCam, mdRenderer.domElement);
+    mdControls.enableDamping = true;
+    mdControls.dampingFactor = 0.07;
+    (function animMol() {
+      requestAnimationFrame(animMol);
+      if (mdControls) mdControls.update();
+      if (mdSpin && mdGroup) mdGroup.rotation.y += 0.009;
+      if (mdRenderer && mdScene && mdCam) mdRenderer.render(mdScene, mdCam);
+    })();
+  }
+  const w = canvas.parentElement.clientWidth  || 600;
+  const h = canvas.parentElement.clientHeight || 380;
+  mdRenderer.setSize(w, h);
+  mdCam.aspect = w / h;
+  mdCam.updateProjectionMatrix();
+  mdCam.position.set(0, 0, 9);
+  if (mdControls) mdControls.reset();
+
+  new ResizeObserver(() => {
+    const c = document.getElementById('molCanvas');
+    if (!c || !mdRenderer) return;
+    const pw = c.parentElement.clientWidth  || 600;
+    const ph = c.parentElement.clientHeight || 380;
+    mdRenderer.setSize(pw, ph);
+    mdCam.aspect = pw / ph;
+    mdCam.updateProjectionMatrix();
+  }).observe(canvas.parentElement);
+}
+
+/* --- Build full 3D scene for current molecule --- */
+function buildMolScene() {
+  if (!mdScene || !currentMol) return;
+  if (mdGroup) mdScene.remove(mdGroup);
+  mdGroup = new THREE.Group();
+  const mol = currentMol;
+
+  // --- Atoms ---
+  mol.atoms.forEach((at, i) => {
+    const color = getAtomColor(at.sym);
+    const s = sphere(at.r * 1.6, color);
+    s.position.set(...at.pos);
+    mdGroup.add(s);
+
+    // Atom symbol label
+    const lbl = makeMolLabel(at.sym, at.pos, getAtomCSS(at.sym), 0.55);
+    mdGroup.add(lbl);
+
+    // EN label (δ+/δ-)
+    if (mdShow.en && i > 0) {
+      const central = mol.atoms[0];
+      const centralSym = central.sym;
+      const atomSym   = at.sym;
+      const enC = EN[centralSym] || 2.5;
+      const enA = EN[atomSym]   || 2.5;
+      const deltaSign = enA > enC ? 'δ-' : (enA < enC ? 'δ+' : '');
+      if (deltaSign) {
+        const enLbl = makeMolLabel(deltaSign, at.pos, deltaSign==='δ-'?'#f87171':'#60a5fa', 0.42, 0.7);
+        mdGroup.add(enLbl);
+      }
+      // EN on central atom (opposite)
+      if (i === 1) {
+        const centralSign = enC > enA ? 'δ-' : (enC < enA ? 'δ+' : '');
+        if (centralSign) {
+          const cLbl = makeMolLabel(centralSign, central.pos, centralSign==='δ-'?'#f87171':'#60a5fa', 0.42, -0.5);
+          mdGroup.add(cLbl);
+        }
+      }
+    }
+  });
+
+  // --- Bonds ---
+  if (mdShow.bond) {
+    mol.bonds.forEach(b => {
+      const posA = new THREE.Vector3(...mol.atoms[b.a].pos);
+      const posB = new THREE.Vector3(...mol.atoms[b.b].pos);
+      if (b.order === 1) {
+        mdGroup.add(cylinder(posA, posB, 0x7dd3fc, 0.09));
+      } else if (b.order === 2) {
+        // Double bond: two offset cylinders
+        const dir = posB.clone().sub(posA).normalize();
+        const perp = new THREE.Vector3(dir.y, -dir.x, 0).normalize().multiplyScalar(0.12);
+        mdGroup.add(cylinder(posA.clone().add(perp), posB.clone().add(perp), 0x7dd3fc, 0.065));
+        mdGroup.add(cylinder(posA.clone().sub(perp), posB.clone().sub(perp), 0x7dd3fc, 0.065));
+      } else if (b.order === 3) {
+        const dir = posB.clone().sub(posA).normalize();
+        const perp = new THREE.Vector3(dir.y, -dir.x, 0).normalize().multiplyScalar(0.16);
+        mdGroup.add(cylinder(posA, posB, 0x7dd3fc, 0.055));
+        mdGroup.add(cylinder(posA.clone().add(perp), posB.clone().add(perp), 0x7dd3fc, 0.055));
+        mdGroup.add(cylinder(posA.clone().sub(perp), posB.clone().sub(perp), 0x7dd3fc, 0.055));
+      }
+    });
+  }
+
+  // --- Bond Dipole Arrows (δ+ → δ-) ---
+  if (mdShow.dipole) {
+    mol.bonds.forEach(b => {
+      const symA = mol.atoms[b.a].sym;
+      const symB = mol.atoms[b.b].sym;
+      const enA  = EN[symA] || 2.5;
+      const enB  = EN[symB] || 2.5;
+      if (Math.abs(enA - enB) < 0.05) return; // skip nonpolar bonds
+      // Arrow from δ+ end toward δ- end
+      const posA = new THREE.Vector3(...mol.atoms[b.a].pos);
+      const posB = new THREE.Vector3(...mol.atoms[b.b].pos);
+      const from = enA < enB ? posA : posB; // δ+ end
+      const to   = enA < enB ? posB : posA; // δ- end
+      const dir  = to.clone().sub(from).normalize();
+      const arrowStart = from.clone().add(dir.clone().multiplyScalar(0.55));
+      const arrowEnd   = to.clone().sub(dir.clone().multiplyScalar(0.55));
+      mdGroup.add(makeMolArrow(arrowStart, arrowEnd, 0xff6b6b));
+      // Small cross (δ+) at tail
+      const crossGeo = new THREE.CircleGeometry(0.13, 12);
+      const crossMat = new THREE.MeshBasicMaterial({color:0x60a5fa, side:THREE.DoubleSide});
+      const cross = new THREE.Mesh(crossGeo, crossMat);
+      cross.position.copy(arrowStart);
+      cross.lookAt(arrowStart.clone().add(new THREE.Vector3(0,0,1)));
+      mdGroup.add(cross);
+    });
+  }
+
+  // --- Net Dipole Arrow ---
+  if (mdShow.net && mol.netDipoleDir && mol.polar) {
+    const nd = mol.netDipoleDir;
+    const netStart = new THREE.Vector3(0,0,0);
+    const netEnd   = new THREE.Vector3(nd[0]*2.0, nd[1]*2.0, nd[2]*2.0);
+    const netArrow = makeMolArrow(netStart, netEnd, 0xfbbf24);
+    netArrow.scale.set(1.2,1.2,1.2);
+    mdGroup.add(netArrow);
+    // Label "μ"
+    const netLbl = makeMolLabel('μ', [nd[0]*2.5, nd[1]*2.5+0.4, nd[2]*2.5], '#fbbf24', 0.55);
+    mdGroup.add(netLbl);
+  }
+
+  // --- Lone Pairs ---
+  if (mdShow.lp && mol.lpPositions) {
+    mol.lpPositions.forEach(pos => {
+      mdGroup.add(lonePairCloud(pos));
+    });
+  }
+
+  mdScene.add(mdGroup);
+
+  // Polarity strip
+  const strip = document.getElementById('mdPolarityStrip');
+  if (mol.polar) {
+    strip.textContent = '⚡ POLAR MOLECULE – มีขั้ว (Net Dipole ≠ 0)';
+    strip.className = 'mol-polarity-strip polar';
+  } else {
+    strip.textContent = '⚪ NONPOLAR MOLECULE – ไม่มีขั้ว (Net Dipole = 0)';
+    strip.className = 'mol-polarity-strip nonpolar';
+  }
+}
+
+function makeMolLabel(text, pos, color, scale, yOff) {
+  const c = document.createElement('canvas'); c.width=128; c.height=64;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = color || '#ffffff';
+  ctx.font = 'bold 26px Arial';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 64, 32);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), transparent:true}));
+  const s = scale || 0.55;
+  sp.scale.set(s*2, s, 1);
+  sp.position.set(pos[0], pos[1] + (yOff !== undefined ? yOff : 0.55), pos[2]);
+  return sp;
+}
+
+function makeMolArrow(from, to, color) {
+  const g   = new THREE.Group();
+  const dir = new THREE.Vector3().subVectors(to, from);
+  const len = dir.length();
+  if (len < 0.01) return g;
+  // shaft
+  const shaftGeo = new THREE.CylinderGeometry(0.055, 0.055, len * 0.75, 14);
+  const shaftMat = new THREE.MeshPhongMaterial({color, shininess:60});
+  const shaft    = new THREE.Mesh(shaftGeo, shaftMat);
+  const midPt    = from.clone().add(dir.clone().normalize().multiplyScalar(len * 0.375));
+  shaft.position.copy(midPt);
+  shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.clone().normalize());
+  g.add(shaft);
+  // arrowhead
+  const headGeo = new THREE.ConeGeometry(0.16, 0.38, 14);
+  const headMat = new THREE.MeshPhongMaterial({color, shininess:80});
+  const head    = new THREE.Mesh(headGeo, headMat);
+  head.position.copy(to);
+  head.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.clone().normalize());
+  g.add(head);
+  return g;
+}
+
+function mdToggle(key) {
+  mdShow[key] = !mdShow[key];
+  const map = {bond:'mdBtnBond', en:'mdBtnEN', dipole:'mdBtnDipole', net:'mdBtnNet', lp:'mdBtnLP'};
+  const btn = document.getElementById(map[key]);
+  if (btn) btn.classList.toggle('active', mdShow[key]);
+  buildMolScene();
+}
+function mdToggleSpin() {
+  mdSpin = !mdSpin;
+  document.getElementById('mdBtnSpin').classList.toggle('active', mdSpin);
+}
+
+/* --- Info Panel --- */
+function renderMolInfoPanel() {
+  if (!currentMol) return;
+  const mol = currentMol;
+
+  /* ---- EN Scale markers ---- */
+  const allSyms = [...new Set(mol.atoms.map(a => a.sym))];
+  const markers = document.getElementById('enAtomMarkers');
+  markers.innerHTML = allSyms.map(sym => {
+    const val = EN[sym] || 2.5;
+    const pct = enPct(val);
+    const css = getAtomCSS(sym);
+    return `<div class="en-marker" style="left:${pct}%">
+      <div class="en-marker-dot" style="background:${css}"></div>
+      <div class="en-marker-label" style="color:${css}">${sym}<br>${val}</div>
+    </div>`;
+  }).join('');
+
+  /* ---- EN Bond rows ---- */
+  const bondPairs = mol.bonds.map(b => {
+    const sA = mol.atoms[b.a].sym, sB = mol.atoms[b.b].sym;
+    return {pair:`${sA}-${sB}`, delta:getDelta(sA,sB), type:bondType(getDelta(sA,sB))};
+  });
+  const uniqueBonds = [];
+  const seen = new Set();
+  bondPairs.forEach(bp => { const k=bp.pair; if (!seen.has(k)){seen.add(k);uniqueBonds.push(bp);} });
+  document.getElementById('enBondList').innerHTML = uniqueBonds.map(bp => {
+    const barW = Math.min(100, (bp.delta / 3.3) * 100);
+    const barColor = bp.type.barColor;
+    return `<div class="en-bond-row">
+      <span class="en-bond-label">${bp.pair}</span>
+      <div class="en-bond-bar-wrap"><div class="en-bond-fill" style="width:${barW}%;background:${barColor}"></div></div>
+      <span class="en-bond-val">Δ${bp.delta.toFixed(2)}</span>
+      <span class="en-bond-type ${bp.type.cls}">${bp.type.label}</span>
+    </div>`;
+  }).join('');
+
+  /* ---- Atom cards ---- */
+  document.getElementById('mdAtomsGrid').innerHTML = allSyms.map(sym => {
+    const val   = EN[sym] || 2.5;
+    const css   = getAtomCSS(sym);
+    const enPct2 = enPct(val);
+    // EN colour: low = blue, high = orange
+    const r = Math.round(enPct2*2.55), bl = Math.round(255-enPct2*2.55);
+    const enColor = `rgb(${r},100,${bl})`;
+    return `<div class="atom-card" style="border-color:${css};background:${css}15">
+      <div class="atom-card-sym" style="color:${css}">${sym}</div>
+      <div class="atom-card-name">${atomFullName(sym)}</div>
+      <div class="atom-card-en" style="background:${css}25;color:${css}">EN = ${val}</div>
+    </div>`;
+  }).join('');
+
+  /* ---- Bond list ---- */
+  document.getElementById('mdBondsList').innerHTML = uniqueBonds.map(bp => {
+    const barW  = Math.min(100, (bp.delta / 3.3) * 100);
+    const [sA, sB] = bp.pair.split('-');
+    const enA   = EN[sA] || 2.5, enB = EN[sB] || 2.5;
+    const higher = enA > enB ? sA : sB;
+    const lower  = enA > enB ? sB : sA;
+    const chipCls = bp.type.cls === 'np' ? 'np' : bp.type.cls === 'pc' ? 'pc' : 'il';
+    return `<div class="mol-bond-item">
+      <span class="bond-pair-sym">${bp.pair}</span>
+      <div class="bond-delta-wrap">
+        <div class="bond-delta-bar"><div class="bond-delta-fill" style="width:${barW}%;background:${bp.type.barColor}"></div></div>
+        <div class="bond-delta-label">ΔEN = ${bp.delta.toFixed(2)} &nbsp;|&nbsp; ${lower}<sup>δ+</sup> → ${higher}<sup>δ-</sup></div>
+        <div class="bond-arrow-info">ลูกศร dipole ชี้จาก ${lower} (δ+) ไปหา ${higher} (δ-)</div>
+      </div>
+      <span class="bond-type-chip ${chipCls}">${bp.type.label}</span>
+    </div>`;
+  }).join('');
+
+  /* ---- Polarity box ---- */
+  const pBox = document.getElementById('mdPolarityBox');
+  if (mol.polar) {
+    pBox.innerHTML = `<div class="polarity-verdict polar-v">⚡ Polar Molecule (มีขั้ว)</div>
+      <div class="polarity-explain">${mol.teaching}</div>
+      <div class="net-dipole-row"><span class="net-dipole-arrow">🧭</span><span>Net Dipole ≠ 0 — เปิด Net Dipole Arrow เพื่อดูทิศทาง μ</span></div>
+      <div class="dipole-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#ff6b6b"></div>Bond dipole arrow</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#fbbf24"></div>Net dipole (μ)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f87171"></div>δ− (EN สูง)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div>δ+ (EN ต่ำ)</div>
+      </div>`;
+  } else {
+    pBox.innerHTML = `<div class="polarity-verdict nonpolar-v">⚪ Nonpolar Molecule (ไม่มีขั้ว)</div>
+      <div class="polarity-explain">${mol.teaching}</div>
+      <div class="net-dipole-row"><span>Net Dipole = 0 — Bond dipole ทุกเส้นหักล้างกันสมบูรณ์</span></div>
+      <div class="dipole-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#ff6b6b"></div>Bond dipole arrow</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f87171"></div>δ− (EN สูง)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#60a5fa"></div>δ+ (EN ต่ำ)</div>
+      </div>`;
+  }
+
+  /* ---- Properties ---- */
+  const p = mol.props;
+  document.getElementById('mdPropsGrid').innerHTML = [
+    ['⚖️ MW', p.mw], ['🌡️ จุดเดือด', p.bp],
+    ['🧊 จุดหลอมเหลว', p.mp], ['🫙 สถานะ (25°C)', p.state],
+    ['🧭 Dipole Moment', p.dipole], ['🔷 รูปร่าง', mol.shape]
+  ].map(([lbl,val]) => `<div class="prop-item"><div class="prop-label">${lbl}</div><div class="prop-val">${val}</div></div>`).join('');
+
+  /* ---- Teaching note ---- */
+  document.getElementById('mdTeachingBox').innerHTML = `<h4>🎓 บทเรียนจากโมเลกุลนี้</h4><p>${mol.teaching}</p>`;
+}
+
+function atomFullName(sym) {
+  const names = {H:'Hydrogen',C:'Carbon',N:'Nitrogen',O:'Oxygen',F:'Fluorine',Cl:'Chlorine',
+    Br:'Bromine',I:'Iodine',S:'Sulfur',P:'Phosphorus',B:'Boron',Si:'Silicon',
+    Xe:'Xenon',Kr:'Krypton',Na:'Sodium',Li:'Lithium',As:'Arsenic',Se:'Selenium'};
+  return names[sym] || sym;
+}
+
+/* Hook showPage to init molecules */
+const _origShowPage = showPage;
+// patch showPage to call initMolecules
+const _patchedShowPage = function(id) {
+  _origShowPage(id);
+  if (id === 'molecules') initMolecules();
+};
+// Override nav links to use patched version
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.onclick = function(e) { e.preventDefault(); _patchedShowPage(link.dataset.page); };
+});
+// Also patch global onclick buttons already in HTML
+window.showPage = _patchedShowPage;
