@@ -1,26 +1,21 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VSEPR 3D LAB – ภารกิจพิชิตรูปร่างโมเลกุล</title>
-  <link rel="stylesheet" href="style.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VSEPR 3D LAB v4.0</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 </head>
 <body>
-
-<!-- ===== NAVIGATION ===== -->
-<nav class="navbar" id="navbar">
-  <div class="nav-brand">
-    <span class="nav-logo">⚗️</span>
-    <span class="nav-title">VSEPR 3D LAB</span>
-  </div>
-  <button class="hamburger" id="hamburger" aria-label="Menu">&#9776;</button>
+<nav class="navbar">
+  <div class="nav-brand">⚗️ VSEPR 3D LAB</div>
+  <button class="hamburger" id="hamburger">☰</button>
   <ul class="nav-links" id="navLinks">
     <li><a href="#" class="nav-link active" data-page="home">🏠 Home</a></li>
     <li><a href="#" class="nav-link" data-page="learn">🔬 Learn 3D</a></li>
     <li><a href="#" class="nav-link" data-page="molecules">🧬 Molecules</a></li>
+    <li><a href="#" class="nav-link" data-page="realmol">🏗️ Real Builder</a></li>
     <li><a href="#" class="nav-link" data-page="build">🧪 Build</a></li>
     <li><a href="#" class="nav-link" data-page="compare">⚖️ Compare</a></li>
     <li><a href="#" class="nav-link" data-page="flashcard">🃏 Flashcard</a></li>
@@ -30,467 +25,320 @@
   </ul>
 </nav>
 
-<!-- ===== PAGE: HOME ===== -->
+<!-- HOME -->
 <section class="page active" id="page-home">
   <div class="hero">
-    <div class="hero-content">
-      <div class="hero-badge">Chemistry Interactive Learning v3.0</div>
-      <h1 class="hero-title">VSEPR 3D LAB</h1>
-      <p class="hero-subtitle">เรียนรู้รูปร่างโมเลกุลแบบ 3D หมุนได้จริง เข้าใจ VSEPR อย่างแม่นยำ</p>
-      <p class="hero-desc">
-        <strong>VSEPR</strong> หรือ Valence Shell Electron Pair Repulsion คือทฤษฎีที่ใช้อธิบายรูปร่างโมเลกุล
-        จากแรงผลักระหว่างคู่อิเล็กตรอนรอบอะตอมกลาง ทดลองหมุนโมเดล 3D และเข้าใจโครงสร้างโมเลกุลได้ด้วยตัวเอง!
-      </p>
-      <!-- Progress tracker summary -->
-      <div class="home-progress-bar-wrap">
-        <span>ความคืบหน้าการเรียน:</span>
-        <div class="home-progress-track"><div class="home-progress-fill" id="homeProgressFill"></div></div>
-        <span id="homeProgressTxt">0/13</span>
-      </div>
-      <div class="hero-buttons">
-        <button class="btn btn-primary" onclick="showPage('learn')">🔬 เริ่มเรียน 3D</button>
-        <button class="btn btn-secondary" onclick="showPage('build')">🧪 สร้างโมเลกุล</button>
-        <button class="btn btn-molecules" onclick="showPage('molecules')">🧬 Molecules</button>
-        <button class="btn btn-card" onclick="showPage('flashcard')">🃏 Flashcard</button>
-        <button class="btn btn-puzzle" onclick="showPage('puzzle')">🧩 Puzzle</button>
-        <button class="btn btn-accent" onclick="showPage('quiz')">🎮 Quiz</button>
-      </div>
+    <div class="hero-text">
+      <h1>VSEPR 3D LAB</h1>
+      <p class="hero-sub">เรียนรู้รูปร่างโมเลกุลแบบ Interactive 3D<br>ทฤษฎี VSEPR สำหรับนักเรียน ม.4</p>
+      <button class="btn-hero" onclick="showPage('learn')">🚀 เริ่มเรียนรู้ 3D</button>
+      <button class="btn-hero btn-secondary" onclick="showPage('quiz')">🎮 ทดสอบความรู้</button>
     </div>
-    <div class="hero-visual">
-      <canvas id="heroCanvas"></canvas>
-    </div>
+    <div class="hero-canvas-wrap"><canvas id="heroCanvas"></canvas></div>
   </div>
-
-  <!-- Progress Tracker Panel -->
-  <div class="section-title-wrap">
-    <h2 class="section-title">📊 ความคืบหน้าการเรียน</h2>
-    <p class="section-subtitle">ติดตามว่าคุณเรียนครบทุกรูปแบบแล้วหรือยัง</p>
+  <div class="home-grid">
+    <div class="home-card" onclick="showPage('learn')"><div class="home-card-icon">🔬</div><h3>Learn 3D</h3><p>ดูโมเดล 3D ทุกรูปร่าง พร้อมคำอธิบาย</p></div>
+    <div class="home-card" onclick="showPage('realmol')"><div class="home-card-icon">🏗️</div><h3>Real Builder</h3><p>สร้างโมเลกุลจริง 18+ ชนิด พร้อม Lewis Structure</p></div>
+    <div class="home-card" onclick="showPage('molecules')"><div class="home-card-icon">🧬</div><h3>Molecules</h3><p>สำรวจโมเลกุลจริง วิเคราะห์ขั้วและพันธะ</p></div>
+    <div class="home-card" onclick="showPage('puzzle')"><div class="home-card-icon">🧩</div><h3>Puzzle</h3><p>เกมจัด Bond Pair / Lone Pair รองรับมือถือ</p></div>
+    <div class="home-card" onclick="showPage('quiz')"><div class="home-card-icon">🎮</div><h3>Quiz 50 ข้อ</h3><p>ทดสอบ 10 รูปแบบ พร้อมคำแนะนำทีละขั้น</p></div>
+    <div class="home-card" onclick="showPage('compare')"><div class="home-card-icon">⚖️</div><h3>Compare</h3><p>เปรียบเทียบ 2 รูปร่างแบบ side-by-side</p></div>
   </div>
-  <div class="progress-tracker" id="progressTracker"></div>
-
-  <!-- Concept Cards -->
-  <div class="section-title-wrap">
-    <h2 class="section-title">แนวคิดหลักของ VSEPR</h2>
-    <p class="section-subtitle">6 แนวคิดสำคัญที่ต้องเข้าใจ</p>
+  <div class="home-progress">
+    <h3>📊 ความคืบหน้าการเรียน</h3>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="homeProgressFill"></div></div>
+    <div class="progress-text">เรียนแล้ว <span id="homeProgressTxt">0/13</span> รูปร่าง</div>
+    <div class="progress-tracker" id="progressTracker"></div>
   </div>
-  <div class="concept-grid">
-    <div class="concept-card">
-      <div class="concept-icon">🔗</div>
-      <h3>Bond Pair</h3>
-      <p>คู่อิเล็กตรอนที่ใช้สร้างพันธะระหว่างอะตอม แทนด้วย X ใน AXE Formula</p>
-    </div>
-    <div class="concept-card">
-      <div class="concept-icon">☁️</div>
-      <h3>Lone Pair</h3>
-      <p>คู่อิเล็กตรอนโดดเดี่ยวที่ไม่ได้สร้างพันธะ แทนด้วย E มีแรงผลักมากกว่า Bond Pair</p>
-    </div>
-    <div class="concept-card">
-      <div class="concept-icon">⚡</div>
-      <h3>Electron Geometry</h3>
-      <p>รูปร่างของกลุ่มอิเล็กตรอนทั้งหมด รวมทั้ง Bond Pair และ Lone Pair รอบอะตอมกลาง</p>
-    </div>
-    <div class="concept-card">
-      <div class="concept-icon">🔷</div>
-      <h3>Molecular Geometry</h3>
-      <p>รูปร่างโมเลกุลจริงที่เห็น พิจารณาเฉพาะตำแหน่งอะตอม ไม่นับ Lone Pair</p>
-    </div>
-    <div class="concept-card">
-      <div class="concept-icon">📐</div>
-      <h3>Bond Angle</h3>
-      <p>มุมที่เกิดจากพันธะระหว่างอะตอม Lone Pair ทำให้มุมพันธะเล็กลงจากค่าอุดมคติ</p>
-    </div>
-    <div class="concept-card">
-      <div class="concept-icon">🧬</div>
-      <h3>Hybridization</h3>
-      <p>การผสมออร์บิทัลของอะตอมกลาง สัมพันธ์กับ Steric Number: sp, sp², sp³, sp³d, sp³d²</p>
-    </div>
-  </div>
-
-  <div class="learn-box-grid">
-    <div class="learn-box"><h4>💡 VSEPR Key Idea</h4><p>คู่อิเล็กตรอนรอบอะตอมกลางผลักซึ่งกันและกัน จัดตัวให้ห่างกันมากที่สุดเพื่อลดแรงผลัก</p></div>
-    <div class="learn-box"><h4>📐 ทำไมมุมพันธะจึงเปลี่ยน</h4><p>ลำดับแรงผลัก: LP–LP > LP–BP > BP–BP คู่โดดเดี่ยวจึงบีบมุมพันธะให้เล็กลง</p></div>
-    <div class="learn-box"><h4>🔍 Electron vs Molecular Geometry</h4><p>Electron Geometry นับทุกคู่อิเล็กตรอน Molecular Geometry นับเฉพาะอะตอมจริง</p></div>
-    <div class="learn-box"><h4>✍️ วิธีเขียน AXE Formula</h4><p>A = อะตอมกลาง, X = Bond Pair, E = Lone Pair เช่น NH₃ → AX₃E (BP=3, LP=1)</p></div>
-  </div>
-  <footer class="footer"><p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p></footer>
 </section>
 
-<!-- ===== PAGE: LEARN 3D ===== -->
+<!-- LEARN 3D -->
 <section class="page" id="page-learn">
-  <div class="page-header">
-    <h2>🔬 Learn 3D – เรียนรู้รูปร่างโมเลกุล</h2>
-    <p>เลือกรูปแบบ VSEPR แล้วหมุนโมเดล 3D ได้เลย!</p>
-  </div>
-  <div class="shape-selector" id="shapeSelector"></div>
   <div class="learn-layout">
-    <div class="viewer-panel">
-      <div class="viewer-header">
-        <span id="viewerTitle">AX₂ – Linear</span>
-        <div class="viewer-controls">
-          <button class="ctrl-btn" onclick="resetView()" title="Reset View">🔄</button>
-          <button class="ctrl-btn" id="btnLP" onclick="toggleLonePair()" title="Lone Pairs">☁️ LP</button>
-          <button class="ctrl-btn" id="btnAngle" onclick="toggleAngle()" title="Bond Angles">📐 Angle</button>
-          <button class="ctrl-btn" id="btnDipole" onclick="toggleDipole()" title="Dipole Arrows">⚡ Dipole</button>
-          <button class="ctrl-btn" id="btnRotate" onclick="toggleAutoRotate()" title="Auto Rotate">🔁 Auto</button>
-          <button class="ctrl-btn" onclick="screenshotModel()" title="Screenshot">📷</button>
-        </div>
-      </div>
-      <canvas id="mainCanvas"></canvas>
-      <div class="polarity-badge" id="polarityBadge"></div>
-      <div class="viewer-hint">🖱️ ลาก = หมุน | Scroll = ซูม | คลิกขวา = เลื่อน</div>
+    <div class="shape-selector-wrap">
+      <h3>🔷 เลือกรูปร่างโมเลกุล</h3>
+      <div class="shape-selector" id="shapeSelector"></div>
     </div>
-    <div class="info-panel">
-      <div class="info-card" id="infoCard"></div>
-      <div class="polarity-card" id="polarityCard"></div>
-      <div class="explain-box" id="explainBox"></div>
+    <div class="viewer-area">
+      <div class="viewer-header">
+        <h2 id="viewerTitle">AX₂ – Linear</h2>
+        <span class="polarity-badge" id="polarityBadge">⚪ Nonpolar</span>
+      </div>
+      <div class="canvas-3d-wrap">
+        <canvas id="mainCanvas"></canvas>
+      </div>
+      <div class="viewer-controls">
+        <button class="ctrl-btn active" id="btnLP" onclick="toggleLonePair()">☁️ Lone Pair</button>
+        <button class="ctrl-btn" id="btnAngle" onclick="toggleAngle()">📐 มุมพันธะ</button>
+        <button class="ctrl-btn" id="btnGuide" onclick="toggleShapeGuide()">🔷 Shape Guide</button>
+        <button class="ctrl-btn" id="btnDipole" onclick="toggleDipole()" style="display:none">⚡ Dipole</button>
+        <button class="ctrl-btn" id="btnRotate" onclick="toggleAutoRotate()">🔄 Auto Rotate</button>
+        <button class="ctrl-btn" onclick="resetView()">🎯 Reset</button>
+      </div>
+      <div id="infoCard" class="info-card"></div>
+      <div id="polarityCard" class="polarity-card"></div>
+      <div id="explainBox" class="explain-box"></div>
     </div>
   </div>
-  <footer class="footer"><p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p></footer>
 </section>
 
-<!-- ===== PAGE: BUILD ===== -->
-<section class="page" id="page-build">
-  <div class="page-header">
-    <h2>🧪 Build Molecule – สร้างโมเลกุลด้วยตัวเอง</h2>
-    <p>เลือก Bond Pair และ Lone Pair แล้วดูโมเลกุลที่เกิดขึ้น</p>
+<!-- MOLECULE EXPLORER -->
+<section class="page" id="page-molecules">
+  <div class="page-header"><h2>🧬 Molecule Explorer</h2><p>สำรวจโมเลกุลจริง วิเคราะห์พันธะและขั้ว</p></div>
+  <div class="mol-cat-bar" id="molCatBar">
+    <button class="mol-cat-btn active" data-cat="all">🌐 ทั้งหมด</button>
+    <button class="mol-cat-btn" data-cat="triatomic">⚗️ Triatomic</button>
+    <button class="mol-cat-btn" data-cat="organic">🌿 Organic</button>
+    <button class="mol-cat-btn" data-cat="inorganic">⚡ Inorganic</button>
   </div>
+  <div class="mol-grid" id="molGrid"></div>
+  <div class="mol-detail" id="molDetail" style="display:none">
+    <button class="btn-back" onclick="closeMolDetail()">← กลับ</button>
+    <div class="mol-detail-header">
+      <h2 id="mdFormula"></h2>
+      <span id="mdName"></span>
+      <span id="mdNameThai"></span>
+    </div>
+    <div class="mol-polarity-strip" id="mdPolarityStrip"></div>
+    <div class="mol-detail-body">
+      <div class="mol-3d-section">
+        <div class="mol-3d-wrap"><canvas id="molCanvas"></canvas></div>
+        <div class="mol-controls">
+          <button class="ctrl-btn active" id="mdBtnBond" onclick="mdToggle('bond')">🔗 พันธะ</button>
+          <button class="ctrl-btn" id="mdBtnLP" onclick="mdToggle('lp')">☁️ Lone Pair</button>
+          <button class="ctrl-btn" id="mdBtnSpin" onclick="mdToggleSpin()">🔄 หมุน</button>
+          <button class="ctrl-btn" onclick="mdFitScreen()">🎯 Fit</button>
+        </div>
+        <div class="bond-legend">Bond Legend: <span>1 เส้น = เดี่ยว</span> | <span>2 เส้น = คู่</span> | <span>3 เส้น = สาม</span></div>
+      </div>
+      <div class="mol-info-section">
+        <div class="mol-atoms-grid" id="mdAtomsGrid"></div>
+        <div class="mol-polarity-box" id="mdPolarityBox"></div>
+        <div class="mol-props-grid" id="mdPropsGrid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REAL MOLECULE BUILDER -->
+<section class="page" id="page-realmol">
+  <div class="page-header"><h2>🏗️ Real Molecule Builder</h2><p>สร้างและเรียนรู้โมเลกุลจริงพร้อม Lewis Structure และคำอธิบายทีละขั้น</p></div>
+  <div class="rm-tabs">
+    <button class="rm-tab active" id="rmTabPreset" onclick="setRmMode('preset')">📋 เลือกโมเลกุล</button>
+    <button class="rm-tab" id="rmTabBuild" onclick="setRmMode('build')">⚙️ สร้างเอง</button>
+  </div>
+  <div class="rm-layout">
+    <!-- LEFT: controls -->
+    <div class="rm-controls">
+      <div id="rmPresetPanel">
+        <label class="rm-label">เลือกโมเลกุล:</label>
+        <select id="rmMolSelect" class="rm-select"></select>
+        <div class="rm-info-grid">
+          <div class="rm-info-row"><span class="rm-info-label">สูตร</span><span id="rmFormula" class="rm-info-val formula-big"></span></div>
+          <div class="rm-info-row"><span class="rm-info-label">ชื่อไทย</span><span id="rmNameThai" class="rm-info-val"></span></div>
+          <div class="rm-info-row"><span class="rm-info-label">Lewis</span><span id="rmLewis" class="rm-info-val mono"></span></div>
+          <div class="rm-info-row"><span class="rm-info-label">อะตอมกลาง</span><span id="rmCentral" class="rm-info-val highlight"></span></div>
+          <div class="rm-info-row"><span class="rm-info-label">คู่ร่วมพันธะ (BP)</span><span id="rmBP" class="rm-info-val highlight"></span></div>
+          <div class="rm-info-row"><span class="rm-info-label">คู่โดดเดี่ยว (LP)</span><span id="rmLP" class="rm-info-val highlight"></span></div>
+          <div class="rm-info-row"><span class="rm-info-label">Steric Number</span><span id="rmSN" class="rm-info-val"></span></div>
+          <div class="rm-info-row"><span class="rm-info-label">AXE Formula</span><span id="rmAXE" class="rm-info-val tag"></span></div>
+          <div class="rm-info-row"><span class="rm-info-label">Electron Geometry</span><span id="rmEG" class="rm-info-val tag"></span></div>
+          <div class="rm-info-row"><span class="rm-info-label">Molecular Geometry</span><span id="rmMG" class="rm-info-val tag green"></span></div>
+          <div class="rm-info-row"><span class="rm-info-label">มุมพันธะ</span><span id="rmAngle" class="rm-info-val bold"></span></div>
+          <div class="rm-info-row"><span class="rm-info-label">ชนิดพันธะ</span><span id="rmBondTypes" class="rm-info-val"></span></div>
+          <div class="rm-info-row"><span class="rm-info-label">ขั้วโมเลกุล</span><span id="rmPolar" class="rm-info-val"></span></div>
+        </div>
+        <div class="rm-lewis-box"><h4>🧪 Lewis Structure</h4><div id="rmLewisSvg"></div></div>
+        <div class="rm-steps-box"><h4>📖 ขั้นตอนการวิเคราะห์</h4><div id="rmSteps"></div></div>
+      </div>
+      <div id="rmBuildPanel" style="display:none">
+        <div class="build-warn" style="background:#fef3c7;border-color:#f59e0b;color:#78350f;margin-bottom:12px">⚠️ โหมดนี้เป็นการจำลองพื้นฐานเพื่อฝึก VSEPR ควรตรวจสอบโครงสร้าง Lewis เพิ่มเติม</div>
+        <div class="rm-build-form">
+          <div class="rm-field"><label>อะตอมกลาง:</label><select id="rmCentralEl" class="rm-select-sm"></select></div>
+          <div class="rm-field"><label>อะตอมรอบข้าง:</label><select id="rmSurroundEl" class="rm-select-sm"></select></div>
+          <div class="rm-field"><label>Bond Pair (BP): <span id="rmBPv">2</span></label><input type="range" min="1" max="6" value="2" oninput="document.getElementById('rmBPv').textContent=this.value" id="rmBuildBP"></div>
+          <div class="rm-field"><label>Lone Pair (LP): <span id="rmLPv">0</span></label><input type="range" min="0" max="4" value="0" oninput="document.getElementById('rmLPv').textContent=this.value" id="rmBuildLP"></div>
+          <div class="rm-field"><label>ชนิดพันธะ:</label>
+            <select id="rmBuildBondType" class="rm-select-sm"><option value="single">พันธะเดี่ยว</option><option value="double">พันธะคู่</option><option value="triple">พันธะสาม</option></select>
+          </div>
+          <button class="btn-primary" onclick="buildFromElements()">⚙️ สร้างโมเลกุล</button>
+        </div>
+        <div id="rmBuildResult"></div>
+      </div>
+    </div>
+    <!-- RIGHT: 3D canvas -->
+    <div class="rm-3d-area">
+      <div class="rm-canvas-wrap"><canvas id="rmCanvas"></canvas></div>
+      <div class="rm-canvas-hint">ลากเพื่อหมุน | เลื่อนเพื่อซูม</div>
+    </div>
+  </div>
+</section>
+
+<!-- BUILD PAGE -->
+<section class="page" id="page-build">
+  <div class="page-header"><h2>🧪 Build Molecule</h2><p>ปรับ Bond Pair และ Lone Pair แล้วดูรูปร่าง 3D</p></div>
   <div class="build-layout">
     <div class="build-controls">
       <div class="slider-group">
-        <label>Bond Pair (X): <span id="bpVal">2</span></label>
-        <input type="range" min="2" max="6" value="2" id="bpSlider" oninput="updateBuild()">
+        <label>คู่ร่วมพันธะ (Bond Pair): <span class="slider-val" id="bpVal">2</span></label>
+        <input type="range" min="1" max="6" value="2" id="bpSlider" oninput="updateBuild()">
       </div>
       <div class="slider-group">
-        <label>Lone Pair (E): <span id="lpVal">0</span></label>
-        <input type="range" min="0" max="3" value="0" id="lpSlider" oninput="updateBuild()">
+        <label>คู่โดดเดี่ยว (Lone Pair): <span class="slider-val" id="lpVal">0</span></label>
+        <input type="range" min="0" max="4" value="0" id="lpSlider" oninput="updateBuild()">
       </div>
-      <div class="build-result" id="buildResult"></div>
+      <div id="buildResult" class="build-result"></div>
     </div>
-    <div class="build-viewer">
-      <canvas id="buildCanvas"></canvas>
-      <div class="viewer-hint">🖱️ ลาก = หมุน | Scroll = ซูม</div>
-    </div>
+    <div class="canvas-3d-wrap"><canvas id="buildCanvas"></canvas></div>
   </div>
-  <footer class="footer"><p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p></footer>
 </section>
 
-<!-- ===== PAGE: COMPARE ===== -->
+<!-- COMPARE PAGE -->
 <section class="page" id="page-compare">
-  <div class="page-header">
-    <h2>⚖️ Compare – เปรียบเทียบโมเลกุล</h2>
-    <p>เลือกโมเลกุล 2 แบบเพื่อเปรียบเทียบรูปร่างและคุณสมบัติ</p>
+  <div class="page-header"><h2>⚖️ Compare Shapes</h2></div>
+  <div class="compare-selectors">
+    <div class="cmp-sel"><label>รูปร่างที่ 1</label><select id="cmp1" onchange="updateCompare()"></select></div>
+    <div class="cmp-vs">VS</div>
+    <div class="cmp-sel"><label>รูปร่างที่ 2</label><select id="cmp2" onchange="updateCompare()"></select></div>
   </div>
-  <div class="preset-bar">
-    <span>Preset:</span>
-    <button class="preset-btn" onclick="setPreset('AX4','AX3E')">CH₄ vs NH₃</button>
-    <button class="preset-btn" onclick="setPreset('AX3E','AX2E2')">NH₃ vs H₂O</button>
-    <button class="preset-btn" onclick="setPreset('AX3','AX2E')">BF₃ vs SO₂</button>
-    <button class="preset-btn" onclick="setPreset('AX5','AX4E')">PCl₅ vs SF₄</button>
-    <button class="preset-btn" onclick="setPreset('AX6','AX4E2')">SF₆ vs XeF₄</button>
+  <div class="compare-presets">
+    <button onclick="setPreset('AX4','AX3E')">CH₄ vs NH₃</button>
+    <button onclick="setPreset('AX3E','AX2E2')">NH₃ vs H₂O</button>
+    <button onclick="setPreset('AX3','AX2E')">BF₃ vs SO₂</button>
+    <button onclick="setPreset('AX5','AX4E')">PCl₅ vs SF₄</button>
+    <button onclick="setPreset('AX6','AX4E2')">SF₆ vs XeF₄</button>
   </div>
-  <div class="compare-selects">
-    <div class="compare-sel-group"><label>โมเลกุลที่ 1</label><select id="cmp1" onchange="updateCompare()"></select></div>
-    <div class="compare-vs">VS</div>
-    <div class="compare-sel-group"><label>โมเลกุลที่ 2</label><select id="cmp2" onchange="updateCompare()"></select></div>
+  <div class="compare-3d-pair">
+    <div class="cmp-canvas-box"><div class="cmp-label" id="cmpLabel1"></div><div class="cmp-canvas-wrap"><canvas id="compareCanvas1"></canvas></div></div>
+    <div class="cmp-canvas-box"><div class="cmp-label" id="cmpLabel2"></div><div class="cmp-canvas-wrap"><canvas id="compareCanvas2"></canvas></div></div>
   </div>
-  <div class="compare-layout">
-    <div class="compare-3d-pair">
-      <div class="compare-viewer-wrap"><div class="compare-label" id="cmpLabel1">–</div><canvas id="compareCanvas1"></canvas></div>
-      <div class="compare-viewer-wrap"><div class="compare-label" id="cmpLabel2">–</div><canvas id="compareCanvas2"></canvas></div>
-    </div>
-    <div class="compare-table-wrap">
-      <table class="compare-table" id="compareTable">
-        <thead><tr><th>คุณสมบัติ</th><th id="cmpTh1">–</th><th id="cmpTh2">–</th></tr></thead>
-        <tbody id="compareTbody"></tbody>
-      </table>
-      <div class="compare-insight" id="compareInsight"></div>
-    </div>
+  <div class="compare-table-wrap">
+    <table class="compare-table">
+      <thead><tr><th>คุณสมบัติ</th><th id="cmpTh1"></th><th id="cmpTh2"></th></tr></thead>
+      <tbody id="compareTbody"></tbody>
+    </table>
   </div>
-  <footer class="footer"><p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p></footer>
+  <div class="compare-insight" id="compareInsight"></div>
 </section>
 
-<!-- ===== PAGE: FLASHCARD ===== -->
+<!-- FLASHCARD -->
 <section class="page" id="page-flashcard">
-  <div class="page-header">
-    <h2>🃏 Flashcard – ท่องจำรูปร่างโมเลกุล</h2>
-    <p>พลิกการ์ดเพื่อดูคำตอบ ฝึกจำรูปร่างโมเลกุลทั้ง 13 แบบ</p>
+  <div class="page-header"><h2>🃏 Flashcard</h2></div>
+  <div class="fc-modes">
+    <button class="fc-mode-btn active" id="fcMode1" onclick="setFCMode('axe2name')">AXE → ชื่อ</button>
+    <button class="fc-mode-btn" id="fcMode2" onclick="setFCMode('name2axe')">ชื่อ → AXE</button>
+    <button class="fc-mode-btn" id="fcMode3" onclick="setFCMode('mol2geom')">โมเลกุล → รูปร่าง</button>
   </div>
-  <div class="fc-controls">
-    <div class="fc-mode-group">
-      <span>โหมด:</span>
-      <button class="fc-mode-btn active" id="fcMode1" onclick="setFCMode('axe2name')">AXE → รูปร่าง</button>
-      <button class="fc-mode-btn" id="fcMode2" onclick="setFCMode('name2axe')">รูปร่าง → AXE</button>
-      <button class="fc-mode-btn" id="fcMode3" onclick="setFCMode('mol2geom')">โมเลกุล → รูปร่าง</button>
-    </div>
-    <div class="fc-nav">
-      <button class="btn btn-secondary" onclick="fcPrev()">← ก่อน</button>
-      <span id="fcCounter">1 / 13</span>
-      <button class="btn btn-secondary" onclick="fcNext()">ถัดไป →</button>
-      <button class="btn btn-accent" onclick="fcShuffle()">🔀 สุ่ม</button>
-    </div>
+  <div class="fc-counter" id="fcCounter">1 / 13</div>
+  <canvas id="fcCanvas" style="width:100%;height:120px;border-radius:10px;margin-bottom:12px"></canvas>
+  <div class="fc-card" id="fcCard" onclick="flipCard()">
+    <div class="fc-front"><div id="fcFrontContent"></div></div>
+    <div class="fc-back"><div id="fcBackContent"></div></div>
   </div>
-  <div class="fc-stage">
-    <div class="fc-card" id="fcCard" onclick="flipCard()">
-      <div class="fc-front" id="fcFront">
-        <div class="fc-hint-label">คลิกเพื่อพลิก</div>
-        <div class="fc-front-content" id="fcFrontContent"></div>
-      </div>
-      <div class="fc-back" id="fcBack">
-        <div class="fc-back-content" id="fcBackContent"></div>
-        <canvas id="fcCanvas"></canvas>
-      </div>
-    </div>
+  <div class="fc-actions">
+    <button onclick="fcPrev()">◀ ก่อนหน้า</button>
+    <button onclick="fcShuffle()">🔀 สุ่ม</button>
+    <button onclick="fcNext()">ถัดไป ▶</button>
   </div>
   <div class="fc-tracker" id="fcTracker"></div>
-  <footer class="footer"><p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p></footer>
 </section>
 
-<!-- ===== PAGE: PUZZLE ===== -->
+<!-- PUZZLE -->
 <section class="page" id="page-puzzle">
-  <div class="page-header">
-    <h2>🧩 Electron Puzzle – จัดเรียงอิเล็กตรอน</h2>
-    <p>ลากอิเล็กตรอนคู่ไปวางในตำแหน่งที่ถูกต้อง แล้วดูโมเลกุลสร้างขึ้นจริง!</p>
+  <div class="page-header"><h2>🧩 Puzzle</h2></div>
+  <div class="puzzle-hud">
+    <span>คะแนน: <strong id="puzzleScore">0</strong></span>
+    <span>Streak: <strong id="puzzleStreak">0</strong>🔥</span>
   </div>
   <div class="puzzle-layout">
     <div class="puzzle-left">
-      <div class="puzzle-target-box" id="puzzleTargetBox">
-        <h4 id="puzzleTitle">โจทย์: NH₃</h4>
-        <p id="puzzleDesc">จัดอิเล็กตรอนให้ถูกต้องสำหรับ NH₃ (Nitrogen มี 5 เวเลนซ์อิเล็กตรอน)</p>
-        <div class="puzzle-molecule-name" id="puzzleMolName"></div>
+      <div class="puzzle-question-box">
+        <h3 id="puzzleTitle">โจทย์:</h3>
+        <div class="puzzle-mol-name" id="puzzleMolName"></div>
+        <p id="puzzleDesc" style="font-size:.85rem;color:var(--text-muted);margin-top:6px"></p>
       </div>
-      <div class="puzzle-drop-zone" id="puzzleDropZone">
-        <div class="drop-slot" data-slot="bp1" id="slot-bp1"><span class="slot-label">Bond 1</span></div>
-        <div class="drop-slot" data-slot="bp2" id="slot-bp2"><span class="slot-label">Bond 2</span></div>
-        <div class="drop-slot" data-slot="bp3" id="slot-bp3"><span class="slot-label">Bond 3</span></div>
-        <div class="drop-slot lp-slot" data-slot="lp1" id="slot-lp1"><span class="slot-label">Lone 1</span></div>
-        <div class="drop-slot lp-slot" data-slot="lp2" id="slot-lp2"><span class="slot-label">Lone 2</span></div>
-        <div class="drop-slot lp-slot" data-slot="lp3" id="slot-lp3"><span class="slot-label">Lone 3</span></div>
-      </div>
-      <div class="puzzle-pieces" id="puzzlePieces">
-        <div class="puzzle-piece bp-piece" draggable="true" data-type="bp" id="piece-bp1">🔗 Bond Pair</div>
-        <div class="puzzle-piece bp-piece" draggable="true" data-type="bp" id="piece-bp2">🔗 Bond Pair</div>
-        <div class="puzzle-piece bp-piece" draggable="true" data-type="bp" id="piece-bp3">🔗 Bond Pair</div>
-        <div class="puzzle-piece bp-piece" draggable="true" data-type="bp" id="piece-bp4">🔗 Bond Pair</div>
-        <div class="puzzle-piece lp-piece" draggable="true" data-type="lp" id="piece-lp1">☁️ Lone Pair</div>
-        <div class="puzzle-piece lp-piece" draggable="true" data-type="lp" id="piece-lp2">☁️ Lone Pair</div>
-        <div class="puzzle-piece lp-piece" draggable="true" data-type="lp" id="piece-lp3">☁️ Lone Pair</div>
-      </div>
+      <h4 style="margin:12px 0 8px">วางประเภทอิเล็กตรอนในช่องที่ถูกต้อง:</h4>
+      <div class="puzzle-drop-zone" id="puzzleDropZone"></div>
+      <div class="pz-feedback" id="pzFeedback" style="display:none"></div>
+      <div class="puzzle-pieces" id="pzPieces"></div>
       <div class="puzzle-actions">
-        <button class="btn btn-primary" onclick="checkPuzzle()">✅ ตรวจคำตอบ</button>
-        <button class="btn btn-secondary" onclick="resetPuzzle()">🔄 รีเซ็ต</button>
-        <button class="btn btn-accent" onclick="nextPuzzle()">▶️ โจทย์ถัดไป</button>
+        <button class="btn-primary" onclick="checkPuzzle()">✅ ตรวจคำตอบ</button>
+        <button class="btn-secondary" onclick="resetPuzzleSlots()">🗑️ ล้างคำตอบ</button>
+        <button class="btn-secondary" onclick="nextPuzzle()">⏭️ ข้อต่อไป</button>
       </div>
-      <div class="puzzle-feedback" id="puzzleFeedback"></div>
     </div>
-    <div class="puzzle-right">
-      <div class="puzzle-score-panel">
-        <div class="pz-score">🏆 <span id="puzzleScore">0</span> คะแนน</div>
-        <div class="pz-streak">🔥 Streak: <span id="puzzleStreak">0</span></div>
-      </div>
-      <canvas id="puzzleCanvas"></canvas>
-      <div class="viewer-hint">โมเดล 3D จะปรากฏหลังตอบถูก</div>
-    </div>
+    <div class="puzzle-canvas-wrap"><canvas id="puzzleCanvas"></canvas></div>
   </div>
-  <footer class="footer"><p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p></footer>
+  <div class="pz-hint-box"><p style="font-size:.8rem;color:var(--text-muted)">💡 วิธีเล่น: แตะ <strong>ประเภทอิเล็กตรอน</strong> ด้านล่าง แล้วแตะ <strong>ช่อง</strong> ด้านบนเพื่อวาง</p></div>
 </section>
 
-<!-- ===== PAGE: QUIZ ===== -->
+<!-- QUIZ -->
 <section class="page" id="page-quiz">
-  <div class="page-header">
-    <h2>🎮 Challenge Quiz – ภารกิจพิชิต VSEPR</h2>
-  </div>
-
-  <!-- Start -->
-  <div id="quizStart" class="quiz-start">
-    <div class="quiz-start-card">
-      <div class="quiz-icon">🎯</div>
-      <h3>พร้อมรับภารกิจหรือยัง?</h3>
-      <p>30 ข้อ | 3 หัวใจ | สุ่มข้อสอบ | มีจับเวลา</p>
-      <div class="name-input-wrap">
-        <label>ชื่อผู้เรียน</label>
-        <input type="text" id="studentName" placeholder="กรอกชื่อ-สกุล" maxlength="50"/>
+  <!-- Start screen -->
+  <div id="quizStart">
+    <div class="page-header"><h2>🎮 Quiz VSEPR 50 ข้อ</h2><p>ทดสอบความรู้เรื่อง VSEPR ครอบคลุม 10 รูปแบบ พร้อมภาพประกอบและคำแนะนำทีละขั้น</p></div>
+    <div class="quiz-start-form">
+      <input type="text" id="studentName" placeholder="ชื่อผู้เรียน" class="quiz-name-input">
+      <div class="quiz-mode-row">
+        <button class="qmode-btn active" id="qmNormal" onclick="setQuizMode('normal')">📚 ปกติ</button>
+        <button class="qmode-btn" id="qmSpeed" onclick="setQuizMode('speed')">⚡ Speed (15 วิ)</button>
       </div>
-      <div class="quiz-mode-select">
-        <label>โหมดความยาก</label>
-        <div class="quiz-mode-btns">
-          <button class="qmode-btn active" id="qmNormal" onclick="setQuizMode('normal')">⭐ ปกติ (ไม่จับเวลา)</button>
-          <button class="qmode-btn" id="qmSpeed" onclick="setQuizMode('speed')">⚡ Speed (15 วิ/ข้อ)</button>
-        </div>
-      </div>
-      <button class="btn btn-primary btn-lg" onclick="startQuiz()">🚀 เริ่มภารกิจ!</button>
+      <button class="btn-start-quiz" onclick="startQuiz()">🚀 เริ่มทำข้อสอบ</button>
     </div>
   </div>
-
-  <!-- Game -->
-  <div id="quizGame" class="quiz-game hidden">
+  <!-- Game screen -->
+  <div id="quizGame" class="hidden">
     <div class="quiz-hud">
-      <div class="hud-lives" id="hudLives">❤️❤️❤️</div>
-      <div class="hud-progress">
-        <span id="hudQ">ข้อ 1/30</span>
-        <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
-      </div>
-      <div class="hud-timer hidden" id="hudTimer"><span id="timerNum">15</span>s</div>
-      <div class="hud-score">คะแนน: <span id="hudScore">0</span></div>
+      <div class="hud-left"><span id="hudQ">ข้อ 1/50</span><span class="level-badge" id="levelBadge">⭐ Beginner</span></div>
+      <div class="hud-center"><div class="progress-bar-wrap" style="width:200px"><div class="progress-bar-fill" id="progressBar"></div></div></div>
+      <div class="hud-right"><span id="hudLives">❤️❤️❤️</span><span class="score-display">คะแนน: <strong id="hudScore">0</strong></span></div>
+      <div class="timer-badge hidden" id="hudTimer">⏱️ <span id="timerNum">15</span>s</div>
     </div>
-    <div class="quiz-card" id="quizCard">
-      <div class="quiz-level-badge" id="levelBadge">⭐ Beginner</div>
-      <div class="question-num" id="qNum">ข้อที่ 1</div>
-      <p class="question-text" id="questionText"></p>
+    <div class="quiz-card">
+      <div class="q-num" id="qNum">ข้อที่ 1</div>
+      <div class="quiz-visual" id="quizVisual"></div>
+      <div class="question-text" id="questionText"></div>
       <div class="options-grid" id="optionsGrid"></div>
+      <div class="hint-box" id="hintBox" style="display:none"></div>
       <div class="quiz-feedback hidden" id="quizFeedback"></div>
-      <div class="quiz-buttons">
-        <button class="btn btn-hint" id="btnHint" onclick="useHint()">💡 ใบ้ (ใช้ได้ 3 ครั้ง)</button>
-        <button class="btn btn-next hidden" id="btnNext" onclick="nextQuestion()">ข้อถัดไป →</button>
+      <div class="quiz-actions">
+        <button class="btn-hint" id="btnHint" onclick="useHint()">💡 คำแนะนำ</button>
+        <button class="btn-next hidden" id="btnNext" onclick="nextQuestion()">ถัดไป ▶</button>
       </div>
     </div>
   </div>
-
-  <!-- Over -->
-  <div id="quizOver" class="quiz-over hidden">
-    <div class="quiz-over-card">
-      <div class="quiz-over-icon">💔</div>
-      <h3>หัวใจหมดแล้ว!</h3>
-      <p id="quizOverMsg"></p>
-      <button class="btn btn-primary" onclick="resetQuiz()">🔄 เริ่มใหม่</button>
+  <!-- Game over screen -->
+  <div id="quizOver" class="hidden quiz-over-screen">
+    <h2>💔 หมดชีวิต!</h2>
+    <p id="quizOverMsg"></p>
+    <button class="btn-primary" onclick="resetQuiz()">🔄 เล่นใหม่</button>
+  </div>
+  <!-- Summary screen -->
+  <div id="quizSummary" class="hidden">
+    <h2>🎉 สรุปผลการทำข้อสอบ</h2>
+    <div id="summaryNameLine" style="font-size:.9rem;color:var(--text-muted);margin-bottom:12px"></div>
+    <div class="summary-stats" id="summaryStats"></div>
+    <div class="summary-wrong" id="summaryWrongList"></div>
+    <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="goToCert()">🏆 รับ Certificate</button>
+      <button class="btn-secondary" onclick="retakeQuiz()">🔄 ทำใหม่</button>
     </div>
   </div>
-
-  <!-- Summary after complete -->
-  <div id="quizSummary" class="quiz-summary hidden">
-    <div class="summary-header">
-      <h3>📝 สรุปผลการทดสอบ</h3>
-      <p id="summaryNameLine"></p>
-      <div class="summary-stats" id="summaryStats"></div>
-    </div>
-    <div class="summary-wrong-list" id="summaryWrongList"></div>
-    <div class="summary-actions">
-      <button class="btn btn-primary" onclick="goToCert()">🏆 รับใบประกาศ</button>
-      <button class="btn btn-secondary" onclick="resetQuiz()">🔄 ทำใหม่</button>
-    </div>
-  </div>
-
-  <footer class="footer"><p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p></footer>
 </section>
 
-<!-- ===== PAGE: MOLECULES EXPLORER ===== -->
-<section class="page" id="page-molecules">
-  <div class="page-header">
-    <h2>🧬 Molecule Explorer – สำรวจโมเลกุลจริง</h2>
-    <p>เลือกโมเลกุลจริงเพื่อดูโครงสร้าง 3D ค่า EN พันธะ และลูกศรแสดงขั้วพันธะ</p>
-  </div>
-
-  <div class="mol-cat-bar" id="molCatBar">
-    <button class="mol-cat-btn active" data-cat="all">🔬 ทั้งหมด</button>
-    <button class="mol-cat-btn" data-cat="diatomic">💨 ก๊าซอะตอมคู่</button>
-    <button class="mol-cat-btn" data-cat="triatomic">🌊 3 อะตอม</button>
-    <button class="mol-cat-btn" data-cat="organic">🌿 อินทรีย์</button>
-    <button class="mol-cat-btn" data-cat="inorganic">⚗️ อนินทรีย์</button>
-    <button class="mol-cat-btn" data-cat="noble">✨ แก๊สมีตระกูล</button>
-  </div>
-
-  <div class="mol-grid" id="molGrid"></div>
-
-  <div class="mol-detail" id="molDetail" style="display:none">
-    <div class="mol-detail-header">
-      <div class="mol-detail-title">
-        <span class="mol-formula-big" id="mdFormula">H₂O</span>
-        <span class="mol-name-big" id="mdName">Water</span>
-        <span class="mol-name-thai" id="mdNameThai">น้ำ</span>
-      </div>
-      <button class="btn btn-secondary mol-back-btn" onclick="closeMolDetail()">← กลับ</button>
-    </div>
-
-    <div class="mol-detail-body">
-      <div class="mol-viewer-col">
-        <div class="mol-3d-wrap">
-          <div class="mol-viewer-ctrl">
-            <button class="ctrl-btn active" id="mdBtnBond" onclick="mdToggle('bond')">🔗 พันธะ</button>
-            <button class="ctrl-btn active" id="mdBtnEN" onclick="mdToggle('en')">⚡ EN δ</button>
-            <button class="ctrl-btn active" id="mdBtnDipole" onclick="mdToggle('dipole')">➡️ Bond Dipole</button>
-            <button class="ctrl-btn" id="mdBtnNet" onclick="mdToggle('net')">🧭 Net Dipole</button>
-            <button class="ctrl-btn" id="mdBtnLP" onclick="mdToggle('lp')">☁️ Lone Pair</button>
-            <button class="ctrl-btn" id="mdBtnSpin" onclick="mdToggleSpin()">🔁 หมุน</button>
-          </div>
-          <canvas id="molCanvas"></canvas>
-          <div class="mol-polarity-strip" id="mdPolarityStrip"></div>
-        </div>
-        <div class="en-scale-card">
-          <div class="en-scale-title">⚡ ค่า Electronegativity (Pauling Scale)</div>
-          <div class="en-scale-bar-wrap">
-            <div class="en-scale-bar">
-              <div class="en-scale-gradient"></div>
-              <div class="en-scale-labels">
-                <span>0.7<br>(Fr)</span><span>1.5</span><span>2.0</span><span>2.5</span><span>3.0</span><span>3.5</span><span>4.0<br>(F)</span>
-              </div>
-              <div class="en-atom-markers" id="enAtomMarkers"></div>
-            </div>
-          </div>
-          <div class="en-bond-list" id="enBondList"></div>
-        </div>
-      </div>
-
-      <div class="mol-info-col">
-        <div class="mol-atoms-section">
-          <h4 class="mol-section-title">⚛️ อะตอมในโมเลกุล</h4>
-          <div class="mol-atoms-grid" id="mdAtomsGrid"></div>
-        </div>
-        <div class="mol-bonds-section">
-          <h4 class="mol-section-title">🔗 ข้อมูลพันธะ</h4>
-          <div class="mol-bonds-list" id="mdBondsList"></div>
-        </div>
-        <div class="mol-polarity-section">
-          <h4 class="mol-section-title">🧭 ขั้วโมเลกุล</h4>
-          <div class="mol-polarity-box" id="mdPolarityBox"></div>
-        </div>
-        <div class="mol-props-section">
-          <h4 class="mol-section-title">📋 สมบัติโมเลกุล</h4>
-          <div class="mol-props-grid" id="mdPropsGrid"></div>
-        </div>
-        <div class="mol-teaching-box" id="mdTeachingBox"></div>
-      </div>
-    </div>
-  </div>
-  <footer class="footer"><p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p></footer>
-</section>
-
-<!-- ===== PAGE: CERTIFICATE ===== -->
+<!-- CERTIFICATE -->
 <section class="page" id="page-certificate">
-  <div class="page-header"><h2>🏆 Certificate – ใบประกาศนียบัตร</h2></div>
-  <div id="certNoData" class="cert-notice">
-    <p>⚠️ กรุณาทำแบบทดสอบใน <strong>Challenge Quiz</strong> ให้ครบก่อน</p>
-    <button class="btn btn-primary" onclick="showPage('quiz')">ไปหน้า Quiz →</button>
+  <div id="certNoData" class="cert-no-data hidden"><p>⚠️ กรุณาทำ Quiz ก่อน</p><button onclick="showPage('quiz')">ไปหน้า Quiz</button></div>
+  <div id="certWrap" class="certificate hidden">
+    <div class="cert-header">⚗️ VSEPR 3D LAB</div>
+    <div class="cert-title">ใบรับรองผลการเรียนรู้</div>
+    <div class="cert-subject">ทฤษฎี VSEPR และรูปร่างโมเลกุล</div>
+    <div class="cert-name" id="certName"></div>
+    <div class="cert-stats"><span id="certScore"></span><span id="certCorrect"></span></div>
+    <div class="cert-badge"><div class="cert-badge-icon" id="certBadgeIcon"></div><div class="cert-badge-lbl" id="certBadgeLbl"></div></div>
+    <div class="cert-date" id="certDate"></div>
+    <button class="btn-print" onclick="printCert()">🖨️ พิมพ์ Certificate</button>
   </div>
-  <div id="certWrap" class="hidden">
-    <div class="cert-paper" id="certPaper">
-      <div class="cert-border">
-        <div class="cert-top">
-          <div class="cert-stars">⭐⭐⭐</div>
-          <div class="cert-logo">⚗️ VSEPR 3D LAB</div>
-          <h2 class="cert-main-title">ใบประกาศนียบัตร</h2>
-          <p class="cert-sub">Certificate of Achievement</p>
-        </div>
-        <div class="cert-body">
-          <p class="cert-present">ขอมอบให้แก่</p>
-          <h3 class="cert-name" id="certName">–</h3>
-          <p class="cert-text">ผ่านภารกิจการเรียนรู้รูปร่างโมเลกุลตามทฤษฎี VSEPR</p>
-          <div class="cert-score-row">
-            <div class="cert-score-box"><div class="cert-score-num" id="certScore">–</div><div class="cert-score-lbl">คะแนนที่ได้</div></div>
-            <div class="cert-badge-box"><div class="cert-badge-icon" id="certBadgeIcon">🏅</div><div class="cert-badge-lbl" id="certBadgeLbl">–</div></div>
-            <div class="cert-score-box"><div class="cert-score-num" id="certCorrect">–</div><div class="cert-score-lbl">ข้อที่ตอบถูก</div></div>
-          </div>
-        </div>
-        <div class="cert-footer">
-          <div class="cert-date" id="certDate">–</div>
-          <div class="cert-school"><p><strong>ครูสุพักตร์ศิริ พืชสิงห์</strong></p><p>โรงเรียนโพธิ์ศรีสว่างวิทยา</p></div>
-        </div>
-      </div>
-    </div>
-    <div class="cert-actions">
-      <button class="btn btn-primary" onclick="printCert()">🖨️ Print Certificate</button>
-      <button class="btn btn-secondary" onclick="retakeQuiz()">🔄 ทำแบบทดสอบอีกครั้ง</button>
-    </div>
-  </div>
-  <footer class="footer"><p>จัดทำโดย <strong>ครูสุพักตร์ศิริ พืชสิงห์</strong> | โรงเรียนโพธิ์ศรีสว่างวิทยา</p></footer>
 </section>
 
 <script src="script.js"></script>
